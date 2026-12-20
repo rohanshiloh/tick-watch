@@ -16,7 +16,7 @@ Prometheus, Alertmanager and Grafana on the two-shard tickerplant. Every process
     # 4. receive alerts in q
     cd ~/Code/tick-watch && q alerts.q -p 5050
 
-Grafana: http://localhost:3000. Stop the monitoring with `./obs.sh stop`, and undo `obs.q` in a process with `.obs.stop[]`.
+Targets: http://localhost:9090/targets. Dashboard: http://localhost:3000/d/sharded-tp/. Stop the monitoring with `./obs.sh stop`, and undo `obs.q` in a process with `.obs.stop[]`.
 
 ## What has been checked
 

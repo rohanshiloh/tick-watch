@@ -2,9 +2,11 @@
 
 ### Observability & Alerting in q/KDB+
 
+**Read the paper: [rohanshiloh.github.io/tick-watch](https://rohanshiloh.github.io/tick-watch/)**
+
 *Companion to [Part Three: Sharded Ticks, Segmented History — The Machine](https://rohanshiloh.github.io/tickerplant.ai/)*
 
-Prometheus, Alertmanager and Grafana on the two-shard tickerplant. Every process loads one file, `obs.q`, and serves `/metrics` on its own port. The paper is `index.html`.
+Prometheus, Alertmanager and Grafana on the two-shard tickerplant. Every process loads one file, `obs.q`, and serves `/metrics` on its own port. The paper's source is `index.html`.
 
     # 1. start the sharded stack (runbook steps 03 to 05), then in the FEED tab:  \p 5041
     # 2. load the exporter into every process
@@ -24,7 +26,3 @@ Grafana: http://localhost:3000. Stop the monitoring with `./obs.sh stop`, and un
 - **Not run yet:** Labs A and D, and the other nine alerts on the live stack.
 
 To try the dashboard with no q running: `python3 test/sim.py serve`.
-
----
-
-[rohanshiloh.github.io/tick-watch](https://rohanshiloh.github.io/tick-watch/) · [github.com/rohanshiloh/tick-watch](https://github.com/rohanshiloh/tick-watch)

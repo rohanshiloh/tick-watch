@@ -7,106 +7,56 @@
  ],
  "timezone": "browser",
  "schemaVersion": 39,
- "version": 1,
+ "version": 2,
  "editable": true,
+ "graphTooltip": 1,
  "refresh": "5s",
  "time": {
   "from": "now-15m",
   "to": "now"
  },
  "templating": {
+  "list": []
+ },
+ "annotations": {
   "list": [
    {
-    "name": "proc",
-    "label": "Process",
-    "type": "query",
+    "name": "End of day",
+    "enable": true,
+    "hide": false,
     "datasource": {
      "type": "prometheus",
      "uid": "prom"
     },
-    "definition": "label_values(up{job=\"tick\"}, proc)",
-    "query": {
-     "query": "label_values(up{job=\"tick\"}, proc)",
-     "refId": "v"
+    "expr": "changes(tick_eod_total{role=\"tp\",shard=\"0\"}[10s]) > 0",
+    "iconColor": "rgba(148,163,184,0.5)",
+    "step": "5s",
+    "titleFormat": "End of day",
+    "textFormat": "",
+    "useValueForTime": false
+   },
+   {
+    "name": "Alerts",
+    "enable": false,
+    "hide": false,
+    "datasource": {
+     "type": "prometheus",
+     "uid": "prom"
     },
-    "refresh": 2,
-    "sort": 1,
-    "multi": true,
-    "includeAll": true,
-    "allValue": ".*",
-    "current": {
-     "text": "All",
-     "value": "$__all"
-    }
+    "expr": "ALERTS{alertstate=\"firing\"}",
+    "iconColor": "#E5637A",
+    "step": "5s",
+    "titleFormat": "{{alertname}} {{proc}}",
+    "textFormat": "",
+    "useValueForTime": false
    }
   ]
  },
- "annotations": {
-  "list": []
- },
  "panels": [
   {
-   "id": 1,
-   "type": "row",
-   "title": "At a Glance",
-   "collapsed": false,
-   "gridPos": {
-    "x": 0,
-    "y": 0,
-    "w": 24,
-    "h": 1
-   },
-   "panels": []
-  },
-  {
-   "id": 2,
    "type": "stat",
-   "title": "Processes up",
+   "title": "Up",
    "description": "Out of 11. A process that is alive but busy for over 4 s also counts as down.",
-   "datasource": {
-    "type": "prometheus",
-    "uid": "prom"
-   },
-   "gridPos": {
-    "x": 0,
-    "y": 1,
-    "w": 4,
-    "h": 4
-   },
-   "fieldConfig": {
-    "defaults": {
-     "unit": "none",
-     "thresholds": {
-      "mode": "absolute",
-      "steps": [
-       {
-        "color": "red",
-        "value": null
-       },
-       {
-        "color": "orange",
-        "value": 10
-       },
-       {
-        "color": "green",
-        "value": 11
-       }
-      ]
-     }
-    },
-    "overrides": []
-   },
-   "options": {
-    "reduceOptions": {
-     "calcs": [
-      "lastNotNull"
-     ],
-     "fields": "",
-     "values": false
-    },
-    "colorMode": "value",
-    "graphMode": "area"
-   },
    "targets": [
     {
      "refId": "A",
@@ -117,26 +67,30 @@
      "expr": "sum(up{job=\"tick\"})",
      "legendFormat": ""
     }
-   ]
-  },
-  {
-   "id": 3,
-   "type": "stat",
-   "title": "Rows in per second",
-   "description": "Market data only, both shards.",
-   "datasource": {
-    "type": "prometheus",
-    "uid": "prom"
-   },
-   "gridPos": {
-    "x": 4,
-    "y": 1,
-    "w": 4,
-    "h": 4
-   },
+   ],
    "fieldConfig": {
     "defaults": {
-     "unit": "short"
+     "unit": "none",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#E5637A",
+        "value": null
+       },
+       {
+        "color": "#E5C15B",
+        "value": 10
+       },
+       {
+        "color": "#2A9D8F",
+        "value": 11
+       }
+      ]
+     },
+     "color": {
+      "mode": "thresholds"
+     }
     },
     "overrides": []
    },
@@ -148,9 +102,27 @@
      "fields": "",
      "values": false
     },
-    "colorMode": "value",
-    "graphMode": "area"
+    "colorMode": "background",
+    "graphMode": "area",
+    "justifyMode": "center",
+    "textMode": "value"
    },
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 3,
+    "h": 4
+   },
+   "id": 1,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prom"
+   }
+  },
+  {
+   "type": "stat",
+   "title": "Rows in",
+   "description": "Market data into both TPs, per second.",
    "targets": [
     {
      "refId": "A",
@@ -161,43 +133,23 @@
      "expr": "sum(rate(tick_rows_total{role=\"tp\",table=~\"bbo|trade\"}[$__rate_interval]))",
      "legendFormat": ""
     }
-   ]
-  },
-  {
-   "id": 4,
-   "type": "stat",
-   "title": "Transit lag, p99",
-   "description": "Feed stamp to rows in the RDB.",
-   "datasource": {
-    "type": "prometheus",
-    "uid": "prom"
-   },
-   "gridPos": {
-    "x": 8,
-    "y": 1,
-    "w": 4,
-    "h": 4
-   },
+   ],
    "fieldConfig": {
     "defaults": {
-     "unit": "s",
+     "unit": "short",
      "thresholds": {
       "mode": "absolute",
       "steps": [
        {
-        "color": "green",
+        "color": "#3A6FD8",
         "value": null
-       },
-       {
-        "color": "orange",
-        "value": 0.05
-       },
-       {
-        "color": "red",
-        "value": 0.25
        }
       ]
-     }
+     },
+     "color": {
+      "mode": "thresholds"
+     },
+     "decimals": 1
     },
     "overrides": []
    },
@@ -209,9 +161,27 @@
      "fields": "",
      "values": false
     },
-    "colorMode": "value",
-    "graphMode": "area"
+    "colorMode": "background",
+    "graphMode": "area",
+    "justifyMode": "center",
+    "textMode": "value"
    },
+   "gridPos": {
+    "x": 3,
+    "y": 0,
+    "w": 3,
+    "h": 4
+   },
+   "id": 2,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prom"
+   }
+  },
+  {
+   "type": "stat",
+   "title": "Lag p99",
+   "description": "From the feed's stamp to rows in memory.",
    "targets": [
     {
      "refId": "A",
@@ -222,43 +192,31 @@
      "expr": "histogram_quantile(0.99, sum by (le) (rate(tick_transit_seconds_bucket{role=\"rdb\"}[$__rate_interval])))",
      "legendFormat": ""
     }
-   ]
-  },
-  {
-   "id": 5,
-   "type": "stat",
-   "title": "Longest TP queue",
-   "description": "Bytes a TP is holding for its slowest subscriber.",
-   "datasource": {
-    "type": "prometheus",
-    "uid": "prom"
-   },
-   "gridPos": {
-    "x": 12,
-    "y": 1,
-    "w": 4,
-    "h": 4
-   },
+   ],
    "fieldConfig": {
     "defaults": {
-     "unit": "bytes",
+     "unit": "s",
      "thresholds": {
       "mode": "absolute",
       "steps": [
        {
-        "color": "green",
+        "color": "#2A9D8F",
         "value": null
        },
        {
-        "color": "orange",
-        "value": 10000000.0
+        "color": "#E5C15B",
+        "value": 0.05
        },
        {
-        "color": "red",
-        "value": 50000000.0
+        "color": "#E5637A",
+        "value": 0.25
        }
       ]
-     }
+     },
+     "color": {
+      "mode": "thresholds"
+     },
+     "decimals": 1
     },
     "overrides": []
    },
@@ -270,9 +228,27 @@
      "fields": "",
      "values": false
     },
-    "colorMode": "value",
-    "graphMode": "area"
+    "colorMode": "background",
+    "graphMode": "area",
+    "justifyMode": "center",
+    "textMode": "value"
    },
+   "gridPos": {
+    "x": 6,
+    "y": 0,
+    "w": 3,
+    "h": 4
+   },
+   "id": 3,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prom"
+   }
+  },
+  {
+   "type": "stat",
+   "title": "TP queue",
+   "description": "Bytes a TP is holding for its slowest subscriber.",
    "targets": [
     {
      "refId": "A",
@@ -283,43 +259,31 @@
      "expr": "max(tick_outq_max_bytes{role=\"tp\"})",
      "legendFormat": ""
     }
-   ]
-  },
-  {
-   "id": 6,
-   "type": "stat",
-   "title": "RDB memory, % of cap",
-   "description": "At 100% the RDB drops whole batches.",
-   "datasource": {
-    "type": "prometheus",
-    "uid": "prom"
-   },
-   "gridPos": {
-    "x": 16,
-    "y": 1,
-    "w": 4,
-    "h": 4
-   },
+   ],
    "fieldConfig": {
     "defaults": {
-     "unit": "percentunit",
+     "unit": "bytes",
      "thresholds": {
       "mode": "absolute",
       "steps": [
        {
-        "color": "green",
+        "color": "#2A9D8F",
         "value": null
        },
        {
-        "color": "orange",
-        "value": 0.6
+        "color": "#E5C15B",
+        "value": 10000000.0
        },
        {
-        "color": "red",
-        "value": 0.8
+        "color": "#E5637A",
+        "value": 50000000.0
        }
       ]
-     }
+     },
+     "color": {
+      "mode": "thresholds"
+     },
+     "decimals": 0
     },
     "overrides": []
    },
@@ -331,9 +295,27 @@
      "fields": "",
      "values": false
     },
-    "colorMode": "value",
-    "graphMode": "area"
+    "colorMode": "background",
+    "graphMode": "area",
+    "justifyMode": "center",
+    "textMode": "value"
    },
+   "gridPos": {
+    "x": 9,
+    "y": 0,
+    "w": 3,
+    "h": 4
+   },
+   "id": 4,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prom"
+   }
+  },
+  {
+   "type": "stat",
+   "title": "RDB cap",
+   "description": "At 100% the RDB drops whole batches.",
    "targets": [
     {
      "refId": "A",
@@ -344,23 +326,74 @@
      "expr": "max(memory_usage_bytes{role=\"rdb\"} / (tick_rdb_cap_bytes > 0))",
      "legendFormat": ""
     }
-   ]
-  },
-  {
-   "id": 7,
-   "type": "stat",
-   "title": "Since last WDB flush",
-   "description": "The flush timer runs every 10 s.",
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percentunit",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#2A9D8F",
+        "value": null
+       },
+       {
+        "color": "#E5C15B",
+        "value": 0.6
+       },
+       {
+        "color": "#E5637A",
+        "value": 0.8
+       }
+      ]
+     },
+     "color": {
+      "mode": "thresholds"
+     },
+     "decimals": 1
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "area",
+    "justifyMode": "center",
+    "textMode": "value"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 0,
+    "w": 3,
+    "h": 4
+   },
+   "id": 5,
    "datasource": {
     "type": "prometheus",
     "uid": "prom"
-   },
-   "gridPos": {
-    "x": 20,
-    "y": 1,
-    "w": 4,
-    "h": 4
-   },
+   }
+  },
+  {
+   "type": "stat",
+   "title": "Flush age",
+   "description": "The WDB's flush timer runs every 10 s.",
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prom"
+     },
+     "expr": "max(time() - tick_wdb_last_flush_timestamp_seconds)",
+     "legendFormat": ""
+    }
+   ],
    "fieldConfig": {
     "defaults": {
      "unit": "s",
@@ -368,18 +401,151 @@
       "mode": "absolute",
       "steps": [
        {
-        "color": "green",
+        "color": "#2A9D8F",
         "value": null
        },
        {
-        "color": "orange",
+        "color": "#E5C15B",
         "value": 30
        },
        {
-        "color": "red",
+        "color": "#E5637A",
         "value": 60
        }
       ]
+     },
+     "color": {
+      "mode": "thresholds"
+     },
+     "decimals": 0
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "area",
+    "justifyMode": "center",
+    "textMode": "value"
+   },
+   "gridPos": {
+    "x": 15,
+    "y": 0,
+    "w": 3,
+    "h": 4
+   },
+   "id": 6,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prom"
+   }
+  },
+  {
+   "type": "stat",
+   "title": "Feed late",
+   "description": "Behind its own timetable. Up to one time bucket is normal.",
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prom"
+     },
+     "expr": "clamp_min(tick_feed_slip_seconds, 0)",
+     "legendFormat": ""
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#2A9D8F",
+        "value": null
+       },
+       {
+        "color": "#E5C15B",
+        "value": 0.25
+       },
+       {
+        "color": "#E5637A",
+        "value": 1
+       }
+      ]
+     },
+     "color": {
+      "mode": "thresholds"
+     },
+     "decimals": 0
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "area",
+    "justifyMode": "center",
+    "textMode": "value"
+   },
+   "gridPos": {
+    "x": 18,
+    "y": 0,
+    "w": 3,
+    "h": 4
+   },
+   "id": 7,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prom"
+   }
+  },
+  {
+   "type": "stat",
+   "title": "Alerts",
+   "description": "Details at the foot of the page.",
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prom"
+     },
+     "expr": "count(ALERTS{alertstate=\"firing\"}) or vector(0)",
+     "legendFormat": ""
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "none",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#2A9D8F",
+        "value": null
+       },
+       {
+        "color": "#E5637A",
+        "value": 1
+       }
+      ]
+     },
+     "color": {
+      "mode": "thresholds"
      }
     },
     "overrides": []
@@ -392,9 +558,40 @@
      "fields": "",
      "values": false
     },
-    "colorMode": "value",
-    "graphMode": "area"
+    "colorMode": "background",
+    "graphMode": "area",
+    "justifyMode": "center",
+    "textMode": "value"
    },
+   "gridPos": {
+    "x": 21,
+    "y": 0,
+    "w": 3,
+    "h": 4
+   },
+   "id": 8,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prom"
+   }
+  },
+  {
+   "id": 9,
+   "type": "row",
+   "title": "Throughput",
+   "collapsed": false,
+   "panels": [],
+   "gridPos": {
+    "x": 0,
+    "y": 4,
+    "w": 24,
+    "h": 1
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "Rows in, against lag",
+   "description": "Bars: rows per second into the TPs, stacked. Lines, right axis: feed-to-RDB lag, p99. Lag that rises while the bars stay level isn't caused by load.",
    "targets": [
     {
      "refId": "A",
@@ -402,119 +599,699 @@
       "type": "prometheus",
       "uid": "prom"
      },
-     "expr": "max(time() - tick_wdb_last_flush_timestamp_seconds)",
-     "legendFormat": ""
+     "expr": "sum by (proc, table) (rate(tick_rows_total{role=\"tp\",table=~\"bbo|trade\"}[$__rate_interval]))",
+     "legendFormat": "{{proc}} {{table}}"
+    },
+    {
+     "refId": "B",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prom"
+     },
+     "expr": "histogram_quantile(0.99, sum by (proc, le) (rate(tick_transit_seconds_bucket{role=\"rdb\"}[$__rate_interval])))",
+     "legendFormat": "{{proc}} lag p99"
     }
-   ]
-  },
-  {
-   "id": 8,
-   "type": "row",
-   "title": "Feedhandler",
-   "collapsed": false,
-   "gridPos": {
-    "x": 0,
-    "y": 5,
-    "w": 24,
-    "h": 1
-   },
-   "panels": []
-  },
-  {
-   "id": 9,
-   "type": "timeseries",
-   "title": "Batches per second",
-   "description": "A batch is one table's rows for one tick, before it is split between the TPs.",
-   "datasource": {
-    "type": "prometheus",
-    "uid": "prom"
-   },
-   "gridPos": {
-    "x": 0,
-    "y": 6,
-    "w": 6,
-    "h": 8
-   },
+   ],
    "fieldConfig": {
     "defaults": {
      "unit": "short",
      "custom": {
-      "lineWidth": 1,
+      "drawStyle": "line",
+      "lineInterpolation": "smooth",
+      "lineWidth": 2,
       "fillOpacity": 0,
+      "gradientMode": "none",
       "showPoints": "never",
-      "spanNulls": false,
+      "spanNulls": 15000,
+      "axisLabel": "rows/s",
+      "axisBorderShow": false,
+      "barAlignment": 0,
+      "barWidthFactor": 0.8,
+      "stacking": {
+       "mode": "none",
+       "group": "A"
+      },
       "scaleDistribution": {
        "type": "linear"
       }
-     }
+     },
+     "min": 0
     },
-    "overrides": []
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "TP0 bbo"
+      },
+      "properties": [
+       {
+        "id": "custom.drawStyle",
+        "value": "bars"
+       },
+       {
+        "id": "custom.fillOpacity",
+        "value": 75
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 0
+       },
+       {
+        "id": "custom.gradientMode",
+        "value": "opacity"
+       },
+       {
+        "id": "custom.stacking",
+        "value": {
+         "mode": "normal",
+         "group": "A"
+        }
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#4F8CF7"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "TP0 trade"
+      },
+      "properties": [
+       {
+        "id": "custom.drawStyle",
+        "value": "bars"
+       },
+       {
+        "id": "custom.fillOpacity",
+        "value": 75
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 0
+       },
+       {
+        "id": "custom.gradientMode",
+        "value": "opacity"
+       },
+       {
+        "id": "custom.stacking",
+        "value": {
+         "mode": "normal",
+         "group": "A"
+        }
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#A9C8FF"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "TP1 bbo"
+      },
+      "properties": [
+       {
+        "id": "custom.drawStyle",
+        "value": "bars"
+       },
+       {
+        "id": "custom.fillOpacity",
+        "value": 75
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 0
+       },
+       {
+        "id": "custom.gradientMode",
+        "value": "opacity"
+       },
+       {
+        "id": "custom.stacking",
+        "value": {
+         "mode": "normal",
+         "group": "A"
+        }
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#A78BFA"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "TP1 trade"
+      },
+      "properties": [
+       {
+        "id": "custom.drawStyle",
+        "value": "bars"
+       },
+       {
+        "id": "custom.fillOpacity",
+        "value": 75
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 0
+       },
+       {
+        "id": "custom.gradientMode",
+        "value": "opacity"
+       },
+       {
+        "id": "custom.stacking",
+        "value": {
+         "mode": "normal",
+         "group": "A"
+        }
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#DFD2FF"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "RDB0 lag p99"
+      },
+      "properties": [
+       {
+        "id": "custom.drawStyle",
+        "value": "line"
+       },
+       {
+        "id": "custom.fillOpacity",
+        "value": 0
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 2
+       },
+       {
+        "id": "custom.stacking",
+        "value": {
+         "mode": "none"
+        }
+       },
+       {
+        "id": "custom.axisPlacement",
+        "value": "right"
+       },
+       {
+        "id": "custom.axisLabel",
+        "value": "lag"
+       },
+       {
+        "id": "custom.axisGridShow",
+        "value": false
+       },
+       {
+        "id": "unit",
+        "value": "s"
+       },
+       {
+        "id": "min",
+        "value": 0
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#67D4EE"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "RDB1 lag p99"
+      },
+      "properties": [
+       {
+        "id": "custom.drawStyle",
+        "value": "line"
+       },
+       {
+        "id": "custom.fillOpacity",
+        "value": 0
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 2
+       },
+       {
+        "id": "custom.stacking",
+        "value": {
+         "mode": "none"
+        }
+       },
+       {
+        "id": "custom.axisPlacement",
+        "value": "right"
+       },
+       {
+        "id": "custom.axisLabel",
+        "value": "lag"
+       },
+       {
+        "id": "custom.axisGridShow",
+        "value": false
+       },
+       {
+        "id": "unit",
+        "value": "s"
+       },
+       {
+        "id": "min",
+        "value": 0
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#F3A8CF"
+        }
+       }
+      ]
+     }
+    ]
    },
    "options": {
     "legend": {
      "displayMode": "list",
      "placement": "bottom",
-     "showLegend": true
+     "showLegend": true,
+     "calcs": []
     },
     "tooltip": {
      "mode": "multi",
      "sort": "desc"
     }
    },
+   "interval": "15s",
+   "gridPos": {
+    "x": 0,
+    "y": 5,
+    "w": 16,
+    "h": 11
+   },
+   "id": 10,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prom"
+   }
+  },
+  {
+   "type": "piechart",
+   "title": "Who carries the rows",
+   "description": "Share of rows over the last minute, by TP and table. Two equal halves would be a perfect split.",
    "targets": [
     {
      "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prom"
+     },
+     "expr": "sum by (proc, table) (rate(tick_rows_total{role=\"tp\",table=~\"bbo|trade\"}[1m]))",
+     "legendFormat": "{{proc}} {{table}}",
+     "instant": true
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "decimals": 1
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "TP0 bbo"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#4F8CF7"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "TP0 trade"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#A9C8FF"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "TP1 bbo"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#A78BFA"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "TP1 trade"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#DFD2FF"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "pieType": "donut",
+    "displayLabels": [
+     "percent"
+    ],
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "legend": {
+     "displayMode": "table",
+     "placement": "bottom",
+     "showLegend": true,
+     "values": [
+      "value",
+      "percent"
+     ]
+    },
+    "tooltip": {
+     "mode": "single"
+    }
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 5,
+    "w": 8,
+    "h": 11
+   },
+   "id": 11,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prom"
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "Feedhandler and messages",
+   "description": "Bars: messages per second into each TP. Line, left axis: batches the feed sends. Line, right axis: how late the feed is.",
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prom"
+     },
+     "expr": "sum by (proc) (rate(tick_messages_total{role=\"tp\"}[$__rate_interval]))",
+     "legendFormat": "{{proc}} messages"
+    },
+    {
+     "refId": "B",
      "datasource": {
       "type": "prometheus",
       "uid": "prom"
      },
      "expr": "rate(tick_feed_batches_total[$__rate_interval])",
-     "legendFormat": "batches"
+     "legendFormat": "feed batches"
+    },
+    {
+     "refId": "C",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prom"
+     },
+     "expr": "clamp_min(tick_feed_slip_seconds, 0)",
+     "legendFormat": "feed late by"
     }
-   ]
-  },
-  {
-   "id": 10,
-   "type": "timeseries",
-   "title": "Time to build and publish a tick",
-   "description": "If this passes the feed's timer period, the feed can't keep its timetable.",
-   "datasource": {
-    "type": "prometheus",
-    "uid": "prom"
-   },
-   "gridPos": {
-    "x": 6,
-    "y": 6,
-    "w": 6,
-    "h": 8
-   },
+   ],
    "fieldConfig": {
     "defaults": {
-     "unit": "s",
+     "unit": "short",
      "custom": {
-      "lineWidth": 1,
+      "drawStyle": "line",
+      "lineInterpolation": "smooth",
+      "lineWidth": 2,
       "fillOpacity": 0,
+      "gradientMode": "none",
       "showPoints": "never",
-      "spanNulls": false,
+      "spanNulls": 15000,
+      "axisLabel": "per second",
+      "axisBorderShow": false,
+      "barAlignment": 0,
+      "barWidthFactor": 0.8,
+      "stacking": {
+       "mode": "none",
+       "group": "A"
+      },
       "scaleDistribution": {
-       "type": "log",
-       "log": 10
+       "type": "linear"
       }
-     }
+     },
+     "min": 0
     },
-    "overrides": []
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "TP0 messages"
+      },
+      "properties": [
+       {
+        "id": "custom.drawStyle",
+        "value": "bars"
+       },
+       {
+        "id": "custom.fillOpacity",
+        "value": 75
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 0
+       },
+       {
+        "id": "custom.gradientMode",
+        "value": "opacity"
+       },
+       {
+        "id": "custom.stacking",
+        "value": {
+         "mode": "normal",
+         "group": "A"
+        }
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#4F8CF7"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "TP1 messages"
+      },
+      "properties": [
+       {
+        "id": "custom.drawStyle",
+        "value": "bars"
+       },
+       {
+        "id": "custom.fillOpacity",
+        "value": 75
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 0
+       },
+       {
+        "id": "custom.gradientMode",
+        "value": "opacity"
+       },
+       {
+        "id": "custom.stacking",
+        "value": {
+         "mode": "normal",
+         "group": "A"
+        }
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#A78BFA"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "feed batches"
+      },
+      "properties": [
+       {
+        "id": "custom.drawStyle",
+        "value": "line"
+       },
+       {
+        "id": "custom.fillOpacity",
+        "value": 0
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 2
+       },
+       {
+        "id": "custom.stacking",
+        "value": {
+         "mode": "none"
+        }
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#86DDB0"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "feed late by"
+      },
+      "properties": [
+       {
+        "id": "custom.drawStyle",
+        "value": "line"
+       },
+       {
+        "id": "custom.fillOpacity",
+        "value": 0
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 2
+       },
+       {
+        "id": "custom.stacking",
+        "value": {
+         "mode": "none"
+        }
+       },
+       {
+        "id": "custom.axisPlacement",
+        "value": "right"
+       },
+       {
+        "id": "custom.axisLabel",
+        "value": "late by"
+       },
+       {
+        "id": "custom.axisGridShow",
+        "value": false
+       },
+       {
+        "id": "unit",
+        "value": "s"
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#F2E6B8"
+        }
+       }
+      ]
+     }
+    ]
    },
    "options": {
     "legend": {
      "displayMode": "list",
      "placement": "bottom",
-     "showLegend": true
+     "showLegend": true,
+     "calcs": []
     },
     "tooltip": {
      "mode": "multi",
      "sort": "desc"
     }
    },
+   "interval": "15s",
+   "gridPos": {
+    "x": 0,
+    "y": 16,
+    "w": 12,
+    "h": 10
+   },
+   "id": 12,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prom"
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "Queries",
+   "description": "Bars: synchronous queries per second, stacked by process. Line, right axis: slowest p99 among them.",
    "targets": [
     {
      "refId": "A",
@@ -522,8 +1299,8 @@
       "type": "prometheus",
       "uid": "prom"
      },
-     "expr": "histogram_quantile(0.5, sum by (le) (rate(tick_feed_tick_seconds_bucket[$__rate_interval])))",
-     "legendFormat": "p50"
+     "expr": "sum by (proc) (rate(tick_query_seconds_count[$__rate_interval]))",
+     "legendFormat": "{{proc}}"
     },
     {
      "refId": "B",
@@ -531,438 +1308,377 @@
       "type": "prometheus",
       "uid": "prom"
      },
-     "expr": "histogram_quantile(0.99, sum by (le) (rate(tick_feed_tick_seconds_bucket[$__rate_interval])))",
-     "legendFormat": "p99"
+     "expr": "max(histogram_quantile(0.99, sum by (proc, le) (rate(tick_query_seconds_bucket{}[$__rate_interval]))) >= 0)",
+     "legendFormat": "slowest p99"
     }
-   ]
-  },
-  {
-   "id": 11,
-   "type": "timeseries",
-   "title": "How late the feed is running",
-   "description": "It wobbles by up to one time bucket. A steady climb means the feed is too slow for its speed setting.",
-   "datasource": {
-    "type": "prometheus",
-    "uid": "prom"
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "custom": {
+      "drawStyle": "line",
+      "lineInterpolation": "smooth",
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "gradientMode": "none",
+      "showPoints": "never",
+      "spanNulls": 15000,
+      "axisLabel": "queries/s",
+      "axisBorderShow": false,
+      "barAlignment": 0,
+      "barWidthFactor": 0.8,
+      "stacking": {
+       "mode": "none",
+       "group": "A"
+      },
+      "scaleDistribution": {
+       "type": "linear"
+      }
+     },
+     "min": 0
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "RDB0"
+      },
+      "properties": [
+       {
+        "id": "custom.drawStyle",
+        "value": "bars"
+       },
+       {
+        "id": "custom.fillOpacity",
+        "value": 75
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 0
+       },
+       {
+        "id": "custom.gradientMode",
+        "value": "opacity"
+       },
+       {
+        "id": "custom.stacking",
+        "value": {
+         "mode": "normal",
+         "group": "A"
+        }
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#67D4EE"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "RDB1"
+      },
+      "properties": [
+       {
+        "id": "custom.drawStyle",
+        "value": "bars"
+       },
+       {
+        "id": "custom.fillOpacity",
+        "value": 75
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 0
+       },
+       {
+        "id": "custom.gradientMode",
+        "value": "opacity"
+       },
+       {
+        "id": "custom.stacking",
+        "value": {
+         "mode": "normal",
+         "group": "A"
+        }
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#F3A8CF"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "IDB0"
+      },
+      "properties": [
+       {
+        "id": "custom.drawStyle",
+        "value": "bars"
+       },
+       {
+        "id": "custom.fillOpacity",
+        "value": 75
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 0
+       },
+       {
+        "id": "custom.gradientMode",
+        "value": "opacity"
+       },
+       {
+        "id": "custom.stacking",
+        "value": {
+         "mode": "normal",
+         "group": "A"
+        }
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#3A78C2"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "IDB1"
+      },
+      "properties": [
+       {
+        "id": "custom.drawStyle",
+        "value": "bars"
+       },
+       {
+        "id": "custom.fillOpacity",
+        "value": 75
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 0
+       },
+       {
+        "id": "custom.gradientMode",
+        "value": "opacity"
+       },
+       {
+        "id": "custom.stacking",
+        "value": {
+         "mode": "normal",
+         "group": "A"
+        }
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#8263C9"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "HDB"
+      },
+      "properties": [
+       {
+        "id": "custom.drawStyle",
+        "value": "bars"
+       },
+       {
+        "id": "custom.fillOpacity",
+        "value": 75
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 0
+       },
+       {
+        "id": "custom.gradientMode",
+        "value": "opacity"
+       },
+       {
+        "id": "custom.stacking",
+        "value": {
+         "mode": "normal",
+         "group": "A"
+        }
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#8FA3BF"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "GW"
+      },
+      "properties": [
+       {
+        "id": "custom.drawStyle",
+        "value": "bars"
+       },
+       {
+        "id": "custom.fillOpacity",
+        "value": 75
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 0
+       },
+       {
+        "id": "custom.gradientMode",
+        "value": "opacity"
+       },
+       {
+        "id": "custom.stacking",
+        "value": {
+         "mode": "normal",
+         "group": "A"
+        }
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#C6D0DF"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "slowest p99"
+      },
+      "properties": [
+       {
+        "id": "custom.drawStyle",
+        "value": "line"
+       },
+       {
+        "id": "custom.fillOpacity",
+        "value": 0
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 2
+       },
+       {
+        "id": "custom.stacking",
+        "value": {
+         "mode": "none"
+        }
+       },
+       {
+        "id": "custom.axisPlacement",
+        "value": "right"
+       },
+       {
+        "id": "custom.axisLabel",
+        "value": "p99"
+       },
+       {
+        "id": "custom.axisGridShow",
+        "value": false
+       },
+       {
+        "id": "unit",
+        "value": "s"
+       },
+       {
+        "id": "min",
+        "value": 0
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#F2E6B8"
+        }
+       }
+      ]
+     }
+    ]
    },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true,
+     "calcs": []
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "interval": "15s",
    "gridPos": {
     "x": 12,
-    "y": 6,
-    "w": 6,
-    "h": 8
+    "y": 16,
+    "w": 12,
+    "h": 10
    },
-   "fieldConfig": {
-    "defaults": {
-     "unit": "s",
-     "custom": {
-      "lineWidth": 1,
-      "fillOpacity": 0,
-      "showPoints": "never",
-      "spanNulls": false,
-      "scaleDistribution": {
-       "type": "linear"
-      }
-     }
-    },
-    "overrides": []
-   },
-   "options": {
-    "legend": {
-     "displayMode": "list",
-     "placement": "bottom",
-     "showLegend": true
-    },
-    "tooltip": {
-     "mode": "multi",
-     "sort": "desc"
-    }
-   },
-   "targets": [
-    {
-     "refId": "A",
-     "datasource": {
-      "type": "prometheus",
-      "uid": "prom"
-     },
-     "expr": "tick_feed_slip_seconds",
-     "legendFormat": "behind timetable"
-    }
-   ]
-  },
-  {
-   "id": 12,
-   "type": "timeseries",
-   "title": "Feed's queue to each TP",
-   "description": "Near zero when healthy. A climb means that TP isn't reading fast enough.",
+   "id": 13,
    "datasource": {
     "type": "prometheus",
     "uid": "prom"
-   },
-   "gridPos": {
-    "x": 18,
-    "y": 6,
-    "w": 6,
-    "h": 8
-   },
-   "fieldConfig": {
-    "defaults": {
-     "unit": "bytes",
-     "custom": {
-      "lineWidth": 1,
-      "fillOpacity": 0,
-      "showPoints": "never",
-      "spanNulls": false,
-      "scaleDistribution": {
-       "type": "linear"
-      }
-     }
-    },
-    "overrides": []
-   },
-   "options": {
-    "legend": {
-     "displayMode": "list",
-     "placement": "bottom",
-     "showLegend": true
-    },
-    "tooltip": {
-     "mode": "multi",
-     "sort": "desc"
-    }
-   },
-   "targets": [
-    {
-     "refId": "A",
-     "datasource": {
-      "type": "prometheus",
-      "uid": "prom"
-     },
-     "expr": "tick_feed_queue_bytes",
-     "legendFormat": "{{tp}}"
-    }
-   ]
-  },
-  {
-   "id": 13,
-   "type": "row",
-   "title": "Flow",
-   "collapsed": false,
-   "gridPos": {
-    "x": 0,
-    "y": 14,
-    "w": 24,
-    "h": 1
-   },
-   "panels": []
+   }
   },
   {
    "id": 14,
-   "type": "timeseries",
-   "title": "Rows per second into each TP",
-   "description": "The gap between the lines is the shard skew.",
-   "datasource": {
-    "type": "prometheus",
-    "uid": "prom"
-   },
-   "gridPos": {
-    "x": 0,
-    "y": 15,
-    "w": 12,
-    "h": 8
-   },
-   "fieldConfig": {
-    "defaults": {
-     "unit": "short",
-     "custom": {
-      "lineWidth": 1,
-      "fillOpacity": 0,
-      "showPoints": "never",
-      "spanNulls": false,
-      "scaleDistribution": {
-       "type": "linear"
-      }
-     }
-    },
-    "overrides": []
-   },
-   "options": {
-    "legend": {
-     "displayMode": "list",
-     "placement": "bottom",
-     "showLegend": true
-    },
-    "tooltip": {
-     "mode": "multi",
-     "sort": "desc"
-    }
-   },
-   "targets": [
-    {
-     "refId": "A",
-     "datasource": {
-      "type": "prometheus",
-      "uid": "prom"
-     },
-     "expr": "sum by (proc) (rate(tick_rows_total{role=\"tp\",table=~\"bbo|trade\",proc=~\"$proc\"}[$__rate_interval]))",
-     "legendFormat": "{{proc}}"
-    }
-   ]
-  },
-  {
-   "id": 15,
-   "type": "timeseries",
-   "title": "Rows lost between TP and RDB",
-   "description": "Rows per second. Scrapes are not simultaneous, so expect small noise around zero.",
-   "datasource": {
-    "type": "prometheus",
-    "uid": "prom"
-   },
-   "gridPos": {
-    "x": 12,
-    "y": 15,
-    "w": 12,
-    "h": 8
-   },
-   "fieldConfig": {
-    "defaults": {
-     "unit": "short",
-     "custom": {
-      "lineWidth": 1,
-      "fillOpacity": 0,
-      "showPoints": "never",
-      "spanNulls": false,
-      "scaleDistribution": {
-       "type": "linear"
-      }
-     }
-    },
-    "overrides": []
-   },
-   "options": {
-    "legend": {
-     "displayMode": "list",
-     "placement": "bottom",
-     "showLegend": true
-    },
-    "tooltip": {
-     "mode": "multi",
-     "sort": "desc"
-    }
-   },
-   "targets": [
-    {
-     "refId": "A",
-     "datasource": {
-      "type": "prometheus",
-      "uid": "prom"
-     },
-     "expr": "sum by (shard) (rate(tick_rows_total{role=\"tp\",table=~\"bbo|trade\"}[$__rate_interval])) - sum by (shard) (rate(tick_rows_total{role=\"rdb\",table=~\"bbo|trade\"}[$__rate_interval]))",
-     "legendFormat": "shard {{shard}} not received"
-    },
-    {
-     "refId": "B",
-     "datasource": {
-      "type": "prometheus",
-      "uid": "prom"
-     },
-     "expr": "sum by (shard) (rate(tick_rows_dropped_total[$__rate_interval]))",
-     "legendFormat": "shard {{shard}} dropped at cap"
-    }
-   ]
-  },
-  {
-   "id": 16,
-   "type": "timeseries",
-   "title": "Messages per second into each TP",
-   "description": "Every table, the blueprint's own metrics included. A TP's cost follows messages more than rows.",
-   "datasource": {
-    "type": "prometheus",
-    "uid": "prom"
-   },
-   "gridPos": {
-    "x": 0,
-    "y": 23,
-    "w": 8,
-    "h": 8
-   },
-   "fieldConfig": {
-    "defaults": {
-     "unit": "short",
-     "custom": {
-      "lineWidth": 1,
-      "fillOpacity": 0,
-      "showPoints": "never",
-      "spanNulls": false,
-      "scaleDistribution": {
-       "type": "linear"
-      }
-     }
-    },
-    "overrides": []
-   },
-   "options": {
-    "legend": {
-     "displayMode": "list",
-     "placement": "bottom",
-     "showLegend": true
-    },
-    "tooltip": {
-     "mode": "multi",
-     "sort": "desc"
-    }
-   },
-   "targets": [
-    {
-     "refId": "A",
-     "datasource": {
-      "type": "prometheus",
-      "uid": "prom"
-     },
-     "expr": "sum by (proc) (rate(tick_messages_total{role=\"tp\",proc=~\"$proc\"}[$__rate_interval]))",
-     "legendFormat": "{{proc}}"
-    }
-   ]
-  },
-  {
-   "id": 17,
-   "type": "timeseries",
-   "title": "Rows per message",
-   "description": "Batch size as the TP sees it. Bigger batches cost less per row.",
-   "datasource": {
-    "type": "prometheus",
-    "uid": "prom"
-   },
-   "gridPos": {
-    "x": 8,
-    "y": 23,
-    "w": 8,
-    "h": 8
-   },
-   "fieldConfig": {
-    "defaults": {
-     "unit": "short",
-     "custom": {
-      "lineWidth": 1,
-      "fillOpacity": 0,
-      "showPoints": "never",
-      "spanNulls": false,
-      "scaleDistribution": {
-       "type": "log",
-       "log": 10
-      }
-     }
-    },
-    "overrides": []
-   },
-   "options": {
-    "legend": {
-     "displayMode": "list",
-     "placement": "bottom",
-     "showLegend": true
-    },
-    "tooltip": {
-     "mode": "multi",
-     "sort": "desc"
-    }
-   },
-   "targets": [
-    {
-     "refId": "A",
-     "datasource": {
-      "type": "prometheus",
-      "uid": "prom"
-     },
-     "expr": "sum by (proc, table) (rate(tick_rows_total{role=\"tp\",table=~\"bbo|trade\",proc=~\"$proc\"}[$__rate_interval])) / sum by (proc, table) (rate(tick_messages_total{role=\"tp\",table=~\"bbo|trade\",proc=~\"$proc\"}[$__rate_interval]))",
-     "legendFormat": "{{proc}} {{table}}"
-    }
-   ]
-  },
-  {
-   "id": 18,
-   "type": "timeseries",
-   "title": "Shard 0's share of rows",
-   "description": "50% is a perfect split.",
-   "datasource": {
-    "type": "prometheus",
-    "uid": "prom"
-   },
-   "gridPos": {
-    "x": 16,
-    "y": 23,
-    "w": 8,
-    "h": 8
-   },
-   "fieldConfig": {
-    "defaults": {
-     "unit": "percentunit",
-     "custom": {
-      "lineWidth": 1,
-      "fillOpacity": 0,
-      "showPoints": "never",
-      "spanNulls": false,
-      "scaleDistribution": {
-       "type": "linear"
-      }
-     },
-     "min": 0,
-     "max": 1
-    },
-    "overrides": []
-   },
-   "options": {
-    "legend": {
-     "displayMode": "list",
-     "placement": "bottom",
-     "showLegend": true
-    },
-    "tooltip": {
-     "mode": "multi",
-     "sort": "desc"
-    }
-   },
-   "targets": [
-    {
-     "refId": "A",
-     "datasource": {
-      "type": "prometheus",
-      "uid": "prom"
-     },
-     "expr": "sum(rate(tick_rows_total{role=\"tp\",shard=\"0\",table=~\"bbo|trade\"}[$__rate_interval])) / sum(rate(tick_rows_total{role=\"tp\",table=~\"bbo|trade\"}[$__rate_interval]))",
-     "legendFormat": "shard 0"
-    }
-   ]
-  },
-  {
-   "id": 19,
    "type": "row",
    "title": "Latency",
    "collapsed": false,
+   "panels": [],
    "gridPos": {
     "x": 0,
-    "y": 31,
+    "y": 26,
     "w": 24,
     "h": 1
-   },
-   "panels": []
+   }
   },
   {
-   "id": 20,
    "type": "heatmap",
-   "title": "Transit lag, every batch",
-   "description": "Feed stamp to rows in the RDB. Darker means more batches. A faint band high up is a spike that p99 can hide.",
-   "datasource": {
-    "type": "prometheus",
-    "uid": "prom"
-   },
-   "gridPos": {
-    "x": 0,
-    "y": 32,
-    "w": 12,
-    "h": 8
-   },
+   "title": "Feed to RDB, every batch",
+   "description": "The busiest band glows. A faint band high up is a spike that p99 can hide.",
+   "interval": "10s",
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prom"
+     },
+     "expr": "sum by (le) (increase(tick_transit_seconds_bucket{role=\"rdb\"}[$__rate_interval]))",
+     "legendFormat": "{{le}}",
+     "format": "heatmap"
+    }
+   ],
    "fieldConfig": {
     "defaults": {
-     "unit": "s"
+     "unit": "none"
     },
     "overrides": []
    },
@@ -970,13 +1686,17 @@
     "calculate": false,
     "color": {
      "mode": "scheme",
-     "scheme": "Blues",
-     "steps": 64,
+     "scheme": "Viridis",
+     "steps": 96,
      "exponent": 0.5,
      "fill": "dark-blue",
      "reverse": false
     },
-    "cellGap": 1,
+    "cellGap": 0,
+    "cellValues": {
+     "unit": "short",
+     "decimals": 0
+    },
     "filterValues": {
      "le": 1e-09
     },
@@ -995,115 +1715,22 @@
      "yHistogram": true
     }
    },
-   "targets": [
-    {
-     "refId": "A",
-     "datasource": {
-      "type": "prometheus",
-      "uid": "prom"
-     },
-     "expr": "sum by (le) (increase(tick_transit_seconds_bucket{role=\"rdb\",proc=~\"$proc\"}[$__rate_interval]))",
-     "legendFormat": "{{le}}",
-     "format": "heatmap"
-    }
-   ]
-  },
-  {
-   "id": 21,
-   "type": "timeseries",
-   "title": "Transit lag by table, p99",
-   "description": "bbo batches are about 20 times the size of trade batches.",
-   "datasource": {
-    "type": "prometheus",
-    "uid": "prom"
-   },
-   "gridPos": {
-    "x": 12,
-    "y": 32,
-    "w": 12,
-    "h": 8
-   },
-   "fieldConfig": {
-    "defaults": {
-     "unit": "s",
-     "custom": {
-      "lineWidth": 1,
-      "fillOpacity": 0,
-      "showPoints": "never",
-      "spanNulls": false,
-      "scaleDistribution": {
-       "type": "log",
-       "log": 10
-      }
-     }
-    },
-    "overrides": []
-   },
-   "options": {
-    "legend": {
-     "displayMode": "list",
-     "placement": "bottom",
-     "showLegend": true
-    },
-    "tooltip": {
-     "mode": "multi",
-     "sort": "desc"
-    }
-   },
-   "targets": [
-    {
-     "refId": "A",
-     "datasource": {
-      "type": "prometheus",
-      "uid": "prom"
-     },
-     "expr": "histogram_quantile(0.99, sum by (proc, table, le) (rate(tick_transit_seconds_bucket{role=\"rdb\",proc=~\"$proc\"}[$__rate_interval])))",
-     "legendFormat": "{{proc}} {{table}}"
-    }
-   ]
-  },
-  {
-   "id": 22,
-   "type": "timeseries",
-   "title": "Transit lag, p50 and p99",
-   "description": "Feed stamp to rows in the RDB.",
-   "datasource": {
-    "type": "prometheus",
-    "uid": "prom"
-   },
    "gridPos": {
     "x": 0,
-    "y": 40,
+    "y": 27,
     "w": 12,
-    "h": 8
+    "h": 11
    },
-   "fieldConfig": {
-    "defaults": {
-     "unit": "s",
-     "custom": {
-      "lineWidth": 1,
-      "fillOpacity": 0,
-      "showPoints": "never",
-      "spanNulls": false,
-      "scaleDistribution": {
-       "type": "log",
-       "log": 10
-      }
-     }
-    },
-    "overrides": []
-   },
-   "options": {
-    "legend": {
-     "displayMode": "list",
-     "placement": "bottom",
-     "showLegend": true
-    },
-    "tooltip": {
-     "mode": "multi",
-     "sort": "desc"
-    }
-   },
+   "id": 15,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prom"
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "Every stage on one scale, p99",
+   "description": "Where a batch spends its time, on a log scale. The whole path is at the top; whichever stage moves with it is to blame.",
    "targets": [
     {
      "refId": "A",
@@ -1111,8 +1738,8 @@
       "type": "prometheus",
       "uid": "prom"
      },
-     "expr": "histogram_quantile(0.5, sum by (proc, le) (rate(tick_transit_seconds_bucket{proc=~\"$proc\",role=\"rdb\"}[$__rate_interval])))",
-     "legendFormat": "{{proc}} p50"
+     "expr": "histogram_quantile(0.99, sum by (proc, le) (rate(tick_transit_seconds_bucket{role=~\"rdb|wdb\"}[$__rate_interval])))",
+     "legendFormat": "feed to {{proc}}"
     },
     {
      "refId": "B",
@@ -1120,53 +1747,454 @@
       "type": "prometheus",
       "uid": "prom"
      },
-     "expr": "histogram_quantile(0.99, sum by (proc, le) (rate(tick_transit_seconds_bucket{proc=~\"$proc\",role=\"rdb\"}[$__rate_interval])))",
-     "legendFormat": "{{proc}} p99"
+     "expr": "histogram_quantile(0.99, sum by (le) (rate(tick_feed_tick_seconds_bucket{}[$__rate_interval])))",
+     "legendFormat": "FEED tick"
+    },
+    {
+     "refId": "C",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prom"
+     },
+     "expr": "histogram_quantile(0.99, sum by (proc, le) (rate(tick_update_seconds_bucket{role=~\"tp|rdb|wdb\"}[$__rate_interval])))",
+     "legendFormat": "{{proc}} update"
     }
-   ]
-  },
-  {
-   "id": 23,
-   "type": "timeseries",
-   "title": "Update service time, p99",
-   "description": "On a TP: publish plus log write. On an RDB or WDB: the insert.",
-   "datasource": {
-    "type": "prometheus",
-    "uid": "prom"
-   },
-   "gridPos": {
-    "x": 12,
-    "y": 40,
-    "w": 12,
-    "h": 8
-   },
+   ],
    "fieldConfig": {
     "defaults": {
      "unit": "s",
      "custom": {
-      "lineWidth": 1,
+      "drawStyle": "line",
+      "lineInterpolation": "smooth",
+      "lineWidth": 2,
       "fillOpacity": 0,
+      "gradientMode": "none",
       "showPoints": "never",
-      "spanNulls": false,
+      "spanNulls": 15000,
+      "axisLabel": "",
+      "axisBorderShow": false,
+      "barAlignment": 0,
+      "barWidthFactor": 0.8,
+      "stacking": {
+       "mode": "none",
+       "group": "A"
+      },
       "scaleDistribution": {
        "type": "log",
        "log": 10
       }
      }
     },
-    "overrides": []
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "feed to RDB0"
+      },
+      "properties": [
+       {
+        "id": "custom.drawStyle",
+        "value": "line"
+       },
+       {
+        "id": "custom.fillOpacity",
+        "value": 0
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 2
+       },
+       {
+        "id": "custom.stacking",
+        "value": {
+         "mode": "none"
+        }
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#67D4EE"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "feed to RDB1"
+      },
+      "properties": [
+       {
+        "id": "custom.drawStyle",
+        "value": "line"
+       },
+       {
+        "id": "custom.fillOpacity",
+        "value": 0
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 2
+       },
+       {
+        "id": "custom.stacking",
+        "value": {
+         "mode": "none"
+        }
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#F3A8CF"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "feed to WDB0"
+      },
+      "properties": [
+       {
+        "id": "custom.drawStyle",
+        "value": "line"
+       },
+       {
+        "id": "custom.fillOpacity",
+        "value": 0
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 2
+       },
+       {
+        "id": "custom.stacking",
+        "value": {
+         "mode": "none"
+        }
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#45B5AA"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "feed to WDB1"
+      },
+      "properties": [
+       {
+        "id": "custom.drawStyle",
+        "value": "line"
+       },
+       {
+        "id": "custom.fillOpacity",
+        "value": 0
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 2
+       },
+       {
+        "id": "custom.stacking",
+        "value": {
+         "mode": "none"
+        }
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#D3B8FF"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "FEED tick"
+      },
+      "properties": [
+       {
+        "id": "custom.drawStyle",
+        "value": "line"
+       },
+       {
+        "id": "custom.fillOpacity",
+        "value": 0
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 2
+       },
+       {
+        "id": "custom.stacking",
+        "value": {
+         "mode": "none"
+        }
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#86DDB0"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "TP0 update"
+      },
+      "properties": [
+       {
+        "id": "custom.drawStyle",
+        "value": "line"
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 1
+       },
+       {
+        "id": "custom.lineStyle",
+        "value": {
+         "fill": "dash",
+         "dash": [
+          6,
+          4
+         ]
+        }
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#4F8CF7"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "TP1 update"
+      },
+      "properties": [
+       {
+        "id": "custom.drawStyle",
+        "value": "line"
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 1
+       },
+       {
+        "id": "custom.lineStyle",
+        "value": {
+         "fill": "dash",
+         "dash": [
+          6,
+          4
+         ]
+        }
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#A78BFA"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "RDB0 update"
+      },
+      "properties": [
+       {
+        "id": "custom.drawStyle",
+        "value": "line"
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 1
+       },
+       {
+        "id": "custom.lineStyle",
+        "value": {
+         "fill": "dash",
+         "dash": [
+          6,
+          4
+         ]
+        }
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#67D4EE"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "RDB1 update"
+      },
+      "properties": [
+       {
+        "id": "custom.drawStyle",
+        "value": "line"
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 1
+       },
+       {
+        "id": "custom.lineStyle",
+        "value": {
+         "fill": "dash",
+         "dash": [
+          6,
+          4
+         ]
+        }
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#F3A8CF"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "WDB0 update"
+      },
+      "properties": [
+       {
+        "id": "custom.drawStyle",
+        "value": "line"
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 1
+       },
+       {
+        "id": "custom.lineStyle",
+        "value": {
+         "fill": "dash",
+         "dash": [
+          6,
+          4
+         ]
+        }
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#45B5AA"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "WDB1 update"
+      },
+      "properties": [
+       {
+        "id": "custom.drawStyle",
+        "value": "line"
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 1
+       },
+       {
+        "id": "custom.lineStyle",
+        "value": {
+         "fill": "dash",
+         "dash": [
+          6,
+          4
+         ]
+        }
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#D3B8FF"
+        }
+       }
+      ]
+     }
+    ]
    },
    "options": {
     "legend": {
-     "displayMode": "list",
-     "placement": "bottom",
-     "showLegend": true
+     "displayMode": "table",
+     "placement": "right",
+     "showLegend": true,
+     "calcs": [
+      "lastNotNull",
+      "max"
+     ]
     },
     "tooltip": {
      "mode": "multi",
      "sort": "desc"
     }
    },
+   "gridPos": {
+    "x": 12,
+    "y": 27,
+    "w": 12,
+    "h": 11
+   },
+   "id": 16,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prom"
+   }
+  },
+  {
+   "id": 17,
+   "type": "row",
+   "title": "Memory and Backpressure",
+   "collapsed": false,
+   "panels": [],
+   "gridPos": {
+    "x": 0,
+    "y": 38,
+    "w": 24,
+    "h": 1
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "Everything measured in bytes",
+   "description": "Stacked areas: memory by process. Lines: today's TP logs, and the longest output queue. A queue that climbs in a straight line is a slow subscriber.",
    "targets": [
     {
      "refId": "A",
@@ -1174,53 +2202,565 @@
       "type": "prometheus",
       "uid": "prom"
      },
-     "expr": "histogram_quantile(0.99, sum by (proc, le) (rate(tick_update_seconds_bucket{proc=~\"$proc\"}[$__rate_interval])))",
+     "expr": "memory_usage_bytes{role=~\"idb|rdb|wdb|tp\"}",
      "legendFormat": "{{proc}}"
+    },
+    {
+     "refId": "B",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prom"
+     },
+     "expr": "tick_tp_log_bytes",
+     "legendFormat": "{{proc}} log"
+    },
+    {
+     "refId": "C",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prom"
+     },
+     "expr": "tick_outq_max_bytes{role=\"tp\"}",
+     "legendFormat": "{{proc}} queue"
+    },
+    {
+     "refId": "D",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prom"
+     },
+     "expr": "sum(tick_feed_queue_bytes)",
+     "legendFormat": "FEED queue"
     }
-   ]
-  },
-  {
-   "id": 24,
-   "type": "timeseries",
-   "title": "Time to answer a scrape",
-   "description": "q answers on its main thread, so this is roughly how long anyone waits for that process.",
-   "datasource": {
-    "type": "prometheus",
-    "uid": "prom"
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "bytes",
+     "custom": {
+      "drawStyle": "line",
+      "lineInterpolation": "smooth",
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "gradientMode": "none",
+      "showPoints": "never",
+      "spanNulls": 15000,
+      "axisLabel": "",
+      "axisBorderShow": false,
+      "barAlignment": 0,
+      "barWidthFactor": 0.8,
+      "stacking": {
+       "mode": "none",
+       "group": "A"
+      },
+      "scaleDistribution": {
+       "type": "linear"
+      }
+     },
+     "min": 0
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "IDB0"
+      },
+      "properties": [
+       {
+        "id": "custom.drawStyle",
+        "value": "line"
+       },
+       {
+        "id": "custom.fillOpacity",
+        "value": 35
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 1
+       },
+       {
+        "id": "custom.gradientMode",
+        "value": "opacity"
+       },
+       {
+        "id": "custom.stacking",
+        "value": {
+         "mode": "normal",
+         "group": "A"
+        }
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#3A78C2"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "IDB1"
+      },
+      "properties": [
+       {
+        "id": "custom.drawStyle",
+        "value": "line"
+       },
+       {
+        "id": "custom.fillOpacity",
+        "value": 35
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 1
+       },
+       {
+        "id": "custom.gradientMode",
+        "value": "opacity"
+       },
+       {
+        "id": "custom.stacking",
+        "value": {
+         "mode": "normal",
+         "group": "A"
+        }
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#8263C9"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "RDB0"
+      },
+      "properties": [
+       {
+        "id": "custom.drawStyle",
+        "value": "line"
+       },
+       {
+        "id": "custom.fillOpacity",
+        "value": 35
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 1
+       },
+       {
+        "id": "custom.gradientMode",
+        "value": "opacity"
+       },
+       {
+        "id": "custom.stacking",
+        "value": {
+         "mode": "normal",
+         "group": "A"
+        }
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#67D4EE"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "RDB1"
+      },
+      "properties": [
+       {
+        "id": "custom.drawStyle",
+        "value": "line"
+       },
+       {
+        "id": "custom.fillOpacity",
+        "value": 35
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 1
+       },
+       {
+        "id": "custom.gradientMode",
+        "value": "opacity"
+       },
+       {
+        "id": "custom.stacking",
+        "value": {
+         "mode": "normal",
+         "group": "A"
+        }
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#F3A8CF"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "WDB0"
+      },
+      "properties": [
+       {
+        "id": "custom.drawStyle",
+        "value": "line"
+       },
+       {
+        "id": "custom.fillOpacity",
+        "value": 35
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 1
+       },
+       {
+        "id": "custom.gradientMode",
+        "value": "opacity"
+       },
+       {
+        "id": "custom.stacking",
+        "value": {
+         "mode": "normal",
+         "group": "A"
+        }
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#45B5AA"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "WDB1"
+      },
+      "properties": [
+       {
+        "id": "custom.drawStyle",
+        "value": "line"
+       },
+       {
+        "id": "custom.fillOpacity",
+        "value": 35
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 1
+       },
+       {
+        "id": "custom.gradientMode",
+        "value": "opacity"
+       },
+       {
+        "id": "custom.stacking",
+        "value": {
+         "mode": "normal",
+         "group": "A"
+        }
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#D3B8FF"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "TP0"
+      },
+      "properties": [
+       {
+        "id": "custom.drawStyle",
+        "value": "line"
+       },
+       {
+        "id": "custom.fillOpacity",
+        "value": 35
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 1
+       },
+       {
+        "id": "custom.gradientMode",
+        "value": "opacity"
+       },
+       {
+        "id": "custom.stacking",
+        "value": {
+         "mode": "normal",
+         "group": "A"
+        }
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#4F8CF7"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "TP1"
+      },
+      "properties": [
+       {
+        "id": "custom.drawStyle",
+        "value": "line"
+       },
+       {
+        "id": "custom.fillOpacity",
+        "value": 35
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 1
+       },
+       {
+        "id": "custom.gradientMode",
+        "value": "opacity"
+       },
+       {
+        "id": "custom.stacking",
+        "value": {
+         "mode": "normal",
+         "group": "A"
+        }
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#A78BFA"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "TP0 log"
+      },
+      "properties": [
+       {
+        "id": "custom.drawStyle",
+        "value": "line"
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 1
+       },
+       {
+        "id": "custom.lineStyle",
+        "value": {
+         "fill": "dash",
+         "dash": [
+          8,
+          6
+         ]
+        }
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#4F8CF7"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "TP1 log"
+      },
+      "properties": [
+       {
+        "id": "custom.drawStyle",
+        "value": "line"
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 1
+       },
+       {
+        "id": "custom.lineStyle",
+        "value": {
+         "fill": "dash",
+         "dash": [
+          8,
+          6
+         ]
+        }
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#A78BFA"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "TP0 queue"
+      },
+      "properties": [
+       {
+        "id": "custom.drawStyle",
+        "value": "line"
+       },
+       {
+        "id": "custom.fillOpacity",
+        "value": 0
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 3
+       },
+       {
+        "id": "custom.stacking",
+        "value": {
+         "mode": "none"
+        }
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#FF8FA3"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "TP1 queue"
+      },
+      "properties": [
+       {
+        "id": "custom.drawStyle",
+        "value": "line"
+       },
+       {
+        "id": "custom.fillOpacity",
+        "value": 0
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 3
+       },
+       {
+        "id": "custom.stacking",
+        "value": {
+         "mode": "none"
+        }
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#FFC2CE"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "FEED queue"
+      },
+      "properties": [
+       {
+        "id": "custom.drawStyle",
+        "value": "line"
+       },
+       {
+        "id": "custom.fillOpacity",
+        "value": 0
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 2
+       },
+       {
+        "id": "custom.stacking",
+        "value": {
+         "mode": "none"
+        }
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#86DDB0"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "table",
+     "placement": "right",
+     "showLegend": true,
+     "calcs": [
+      "lastNotNull",
+      "max"
+     ]
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
    },
    "gridPos": {
     "x": 0,
-    "y": 48,
-    "w": 12,
-    "h": 8
+    "y": 39,
+    "w": 16,
+    "h": 11
    },
-   "fieldConfig": {
-    "defaults": {
-     "unit": "s",
-     "custom": {
-      "lineWidth": 1,
-      "fillOpacity": 0,
-      "showPoints": "never",
-      "spanNulls": false,
-      "scaleDistribution": {
-       "type": "log",
-       "log": 10
-      }
-     }
-    },
-    "overrides": []
-   },
-   "options": {
-    "legend": {
-     "displayMode": "list",
-     "placement": "bottom",
-     "showLegend": true
-    },
-    "tooltip": {
-     "mode": "multi",
-     "sort": "desc"
-    }
-   },
+   "id": 18,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prom"
+   }
+  },
+  {
+   "type": "bargauge",
+   "title": "How busy is each main thread",
+   "description": "Share of the last minute spent in updates and queries. q does everything on this thread, so near 100% everyone waits.",
    "targets": [
     {
      "refId": "A",
@@ -1228,127 +2768,85 @@
       "type": "prometheus",
       "uid": "prom"
      },
-     "expr": "scrape_duration_seconds{job=\"tick\",proc=~\"$proc\"}",
-     "legendFormat": "{{proc}}"
+     "expr": "sort_desc(sum by (proc) (rate(tick_update_seconds_sum[1m]) or rate(tick_query_seconds_sum[1m]) or rate(tick_feed_tick_seconds_sum[1m])))",
+     "legendFormat": "{{proc}}",
+     "instant": true
     }
-   ]
-  },
-  {
-   "id": 25,
-   "type": "timeseries",
-   "title": "Busy share of the main thread",
-   "description": "Seconds of work per second.",
-   "datasource": {
-    "type": "prometheus",
-    "uid": "prom"
-   },
-   "gridPos": {
-    "x": 12,
-    "y": 48,
-    "w": 12,
-    "h": 8
-   },
+   ],
    "fieldConfig": {
     "defaults": {
      "unit": "percentunit",
-     "custom": {
-      "lineWidth": 1,
-      "fillOpacity": 0,
-      "showPoints": "never",
-      "spanNulls": false,
-      "scaleDistribution": {
-       "type": "linear"
-      }
+     "decimals": 1,
+     "min": 0,
+     "max": 0.25,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#2A9D8F",
+        "value": null
+       },
+       {
+        "color": "#E5C15B",
+        "value": 0.1
+       },
+       {
+        "color": "#E5637A",
+        "value": 0.2
+       }
+      ]
+     },
+     "color": {
+      "mode": "continuous-BlPu"
      }
     },
     "overrides": []
    },
    "options": {
-    "legend": {
-     "displayMode": "list",
-     "placement": "bottom",
-     "showLegend": true
-    },
-    "tooltip": {
-     "mode": "multi",
-     "sort": "desc"
+    "displayMode": "lcd",
+    "orientation": "horizontal",
+    "valueMode": "color",
+    "showUnfilled": true,
+    "minVizHeight": 14,
+    "sizing": "auto",
+    "namePlacement": "left",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
     }
    },
-   "targets": [
-    {
-     "refId": "A",
-     "datasource": {
-      "type": "prometheus",
-      "uid": "prom"
-     },
-     "expr": "rate(tick_update_seconds_sum{proc=~\"$proc\"}[$__rate_interval])",
-     "legendFormat": "{{proc}} updates"
-    },
-    {
-     "refId": "B",
-     "datasource": {
-      "type": "prometheus",
-      "uid": "prom"
-     },
-     "expr": "rate(tick_query_seconds_sum{proc=~\"$proc\"}[$__rate_interval])",
-     "legendFormat": "{{proc}} queries"
-    }
-   ]
+   "gridPos": {
+    "x": 16,
+    "y": 39,
+    "w": 8,
+    "h": 11
+   },
+   "id": 19,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prom"
+   }
   },
   {
-   "id": 26,
+   "id": 20,
    "type": "row",
-   "title": "Backpressure and Memory",
+   "title": "The Day",
    "collapsed": false,
+   "panels": [],
    "gridPos": {
     "x": 0,
-    "y": 56,
+    "y": 50,
     "w": 24,
     "h": 1
-   },
-   "panels": []
+   }
   },
   {
-   "id": 27,
    "type": "timeseries",
-   "title": "Longest output queue",
-   "description": "A short spike at each end of day is the WDB merging. A steady climb is a slow subscriber.",
-   "datasource": {
-    "type": "prometheus",
-    "uid": "prom"
-   },
-   "gridPos": {
-    "x": 0,
-    "y": 57,
-    "w": 12,
-    "h": 8
-   },
-   "fieldConfig": {
-    "defaults": {
-     "unit": "bytes",
-     "custom": {
-      "lineWidth": 1,
-      "fillOpacity": 0,
-      "showPoints": "never",
-      "spanNulls": false,
-      "scaleDistribution": {
-       "type": "linear"
-      }
-     }
-    },
-    "overrides": []
-   },
-   "options": {
-    "legend": {
-     "displayMode": "list",
-     "placement": "bottom",
-     "showLegend": true
-    },
-    "tooltip": {
-     "mode": "multi",
-     "sort": "desc"
-    }
-   },
+   "title": "Rows held, flushes and merges",
+   "description": "Stacked areas: rows in memory; the IDB fills all day and empties at end of day. Lines, right axis, log scale: how long flushes and end-of-day merges take.",
    "targets": [
     {
      "refId": "A",
@@ -1356,60 +2854,7 @@
       "type": "prometheus",
       "uid": "prom"
      },
-     "expr": "tick_outq_max_bytes{proc=~\"$proc\"} > 0",
-     "legendFormat": "{{proc}}"
-    }
-   ]
-  },
-  {
-   "id": 28,
-   "type": "timeseries",
-   "title": "Memory in use",
-   "description": "",
-   "datasource": {
-    "type": "prometheus",
-    "uid": "prom"
-   },
-   "gridPos": {
-    "x": 12,
-    "y": 57,
-    "w": 12,
-    "h": 8
-   },
-   "fieldConfig": {
-    "defaults": {
-     "unit": "bytes",
-     "custom": {
-      "lineWidth": 1,
-      "fillOpacity": 0,
-      "showPoints": "never",
-      "spanNulls": false,
-      "scaleDistribution": {
-       "type": "linear"
-      }
-     }
-    },
-    "overrides": []
-   },
-   "options": {
-    "legend": {
-     "displayMode": "list",
-     "placement": "bottom",
-     "showLegend": true
-    },
-    "tooltip": {
-     "mode": "multi",
-     "sort": "desc"
-    }
-   },
-   "targets": [
-    {
-     "refId": "A",
-     "datasource": {
-      "type": "prometheus",
-      "uid": "prom"
-     },
-     "expr": "memory_usage_bytes{proc=~\"$proc\"}",
+     "expr": "sum by (proc) (tick_held_rows{role=~\"idb|rdb\"})",
      "legendFormat": "{{proc}}"
     },
     {
@@ -1418,171 +2863,451 @@
       "type": "prometheus",
       "uid": "prom"
      },
-     "expr": "max(tick_rdb_cap_bytes)",
-     "legendFormat": "RDB cap"
+     "expr": "tick_wdb_flush_seconds",
+     "legendFormat": "{{proc}} flush"
+    },
+    {
+     "refId": "C",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prom"
+     },
+     "expr": "tick_eod_seconds > 0",
+     "legendFormat": "{{proc}} merge"
     }
-   ]
-  },
-  {
-   "id": 29,
-   "type": "timeseries",
-   "title": "Rows held in memory",
-   "description": "The RDB and WDB should be flat. The IDB grows through the day.",
-   "datasource": {
-    "type": "prometheus",
-    "uid": "prom"
-   },
-   "gridPos": {
-    "x": 0,
-    "y": 65,
-    "w": 12,
-    "h": 8
-   },
+   ],
    "fieldConfig": {
     "defaults": {
      "unit": "short",
      "custom": {
-      "lineWidth": 1,
+      "drawStyle": "line",
+      "lineInterpolation": "smooth",
+      "lineWidth": 2,
       "fillOpacity": 0,
+      "gradientMode": "none",
       "showPoints": "never",
-      "spanNulls": false,
+      "spanNulls": 15000,
+      "axisLabel": "rows",
+      "axisBorderShow": false,
+      "barAlignment": 0,
+      "barWidthFactor": 0.8,
+      "stacking": {
+       "mode": "none",
+       "group": "A"
+      },
       "scaleDistribution": {
        "type": "linear"
       }
      }
     },
-    "overrides": []
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "IDB0"
+      },
+      "properties": [
+       {
+        "id": "custom.drawStyle",
+        "value": "line"
+       },
+       {
+        "id": "custom.fillOpacity",
+        "value": 35
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 1
+       },
+       {
+        "id": "custom.gradientMode",
+        "value": "opacity"
+       },
+       {
+        "id": "custom.stacking",
+        "value": {
+         "mode": "normal",
+         "group": "A"
+        }
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#3A78C2"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "IDB1"
+      },
+      "properties": [
+       {
+        "id": "custom.drawStyle",
+        "value": "line"
+       },
+       {
+        "id": "custom.fillOpacity",
+        "value": 35
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 1
+       },
+       {
+        "id": "custom.gradientMode",
+        "value": "opacity"
+       },
+       {
+        "id": "custom.stacking",
+        "value": {
+         "mode": "normal",
+         "group": "A"
+        }
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#8263C9"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "RDB0"
+      },
+      "properties": [
+       {
+        "id": "custom.drawStyle",
+        "value": "line"
+       },
+       {
+        "id": "custom.fillOpacity",
+        "value": 35
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 1
+       },
+       {
+        "id": "custom.gradientMode",
+        "value": "opacity"
+       },
+       {
+        "id": "custom.stacking",
+        "value": {
+         "mode": "normal",
+         "group": "A"
+        }
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#67D4EE"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "RDB1"
+      },
+      "properties": [
+       {
+        "id": "custom.drawStyle",
+        "value": "line"
+       },
+       {
+        "id": "custom.fillOpacity",
+        "value": 35
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 1
+       },
+       {
+        "id": "custom.gradientMode",
+        "value": "opacity"
+       },
+       {
+        "id": "custom.stacking",
+        "value": {
+         "mode": "normal",
+         "group": "A"
+        }
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#F3A8CF"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "WDB0 flush"
+      },
+      "properties": [
+       {
+        "id": "custom.drawStyle",
+        "value": "line"
+       },
+       {
+        "id": "custom.fillOpacity",
+        "value": 0
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 2
+       },
+       {
+        "id": "custom.stacking",
+        "value": {
+         "mode": "none"
+        }
+       },
+       {
+        "id": "custom.axisPlacement",
+        "value": "right"
+       },
+       {
+        "id": "custom.axisLabel",
+        "value": "duration"
+       },
+       {
+        "id": "custom.axisGridShow",
+        "value": false
+       },
+       {
+        "id": "custom.scaleDistribution",
+        "value": {
+         "type": "log",
+         "log": 10
+        }
+       },
+       {
+        "id": "unit",
+        "value": "s"
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#45B5AA"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "WDB1 flush"
+      },
+      "properties": [
+       {
+        "id": "custom.drawStyle",
+        "value": "line"
+       },
+       {
+        "id": "custom.fillOpacity",
+        "value": 0
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 2
+       },
+       {
+        "id": "custom.stacking",
+        "value": {
+         "mode": "none"
+        }
+       },
+       {
+        "id": "custom.axisPlacement",
+        "value": "right"
+       },
+       {
+        "id": "custom.axisLabel",
+        "value": "duration"
+       },
+       {
+        "id": "custom.axisGridShow",
+        "value": false
+       },
+       {
+        "id": "custom.scaleDistribution",
+        "value": {
+         "type": "log",
+         "log": 10
+        }
+       },
+       {
+        "id": "unit",
+        "value": "s"
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#D3B8FF"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "WDB0 merge"
+      },
+      "properties": [
+       {
+        "id": "custom.drawStyle",
+        "value": "line"
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 1
+       },
+       {
+        "id": "custom.lineStyle",
+        "value": {
+         "fill": "dash",
+         "dash": [
+          8,
+          6
+         ]
+        }
+       },
+       {
+        "id": "custom.axisPlacement",
+        "value": "right"
+       },
+       {
+        "id": "custom.axisLabel",
+        "value": "duration"
+       },
+       {
+        "id": "custom.axisGridShow",
+        "value": false
+       },
+       {
+        "id": "custom.scaleDistribution",
+        "value": {
+         "type": "log",
+         "log": 10
+        }
+       },
+       {
+        "id": "unit",
+        "value": "s"
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#45B5AA"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "WDB1 merge"
+      },
+      "properties": [
+       {
+        "id": "custom.drawStyle",
+        "value": "line"
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 1
+       },
+       {
+        "id": "custom.lineStyle",
+        "value": {
+         "fill": "dash",
+         "dash": [
+          8,
+          6
+         ]
+        }
+       },
+       {
+        "id": "custom.axisPlacement",
+        "value": "right"
+       },
+       {
+        "id": "custom.axisLabel",
+        "value": "duration"
+       },
+       {
+        "id": "custom.axisGridShow",
+        "value": false
+       },
+       {
+        "id": "custom.scaleDistribution",
+        "value": {
+         "type": "log",
+         "log": 10
+        }
+       },
+       {
+        "id": "unit",
+        "value": "s"
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#D3B8FF"
+        }
+       }
+      ]
+     }
+    ]
    },
    "options": {
     "legend": {
      "displayMode": "list",
      "placement": "bottom",
-     "showLegend": true
+     "showLegend": true,
+     "calcs": []
     },
     "tooltip": {
      "mode": "multi",
      "sort": "desc"
     }
    },
-   "targets": [
-    {
-     "refId": "A",
-     "datasource": {
-      "type": "prometheus",
-      "uid": "prom"
-     },
-     "expr": "sum by (proc) (tick_held_rows{proc=~\"$proc\"})",
-     "legendFormat": "{{proc}}"
-    }
-   ]
-  },
-  {
-   "id": 30,
-   "type": "timeseries",
-   "title": "Queries per second",
-   "description": "",
-   "datasource": {
-    "type": "prometheus",
-    "uid": "prom"
-   },
-   "gridPos": {
-    "x": 12,
-    "y": 65,
-    "w": 12,
-    "h": 8
-   },
-   "fieldConfig": {
-    "defaults": {
-     "unit": "reqps",
-     "custom": {
-      "lineWidth": 1,
-      "fillOpacity": 0,
-      "showPoints": "never",
-      "spanNulls": false,
-      "scaleDistribution": {
-       "type": "linear"
-      }
-     }
-    },
-    "overrides": []
-   },
-   "options": {
-    "legend": {
-     "displayMode": "list",
-     "placement": "bottom",
-     "showLegend": true
-    },
-    "tooltip": {
-     "mode": "multi",
-     "sort": "desc"
-    }
-   },
-   "targets": [
-    {
-     "refId": "A",
-     "datasource": {
-      "type": "prometheus",
-      "uid": "prom"
-     },
-     "expr": "rate(tick_query_seconds_count{proc=~\"$proc\"}[$__rate_interval])",
-     "legendFormat": "{{proc}}"
-    }
-   ]
-  },
-  {
-   "id": 31,
-   "type": "row",
-   "title": "Disk and End of Day",
-   "collapsed": false,
    "gridPos": {
     "x": 0,
-    "y": 73,
-    "w": 24,
-    "h": 1
+    "y": 51,
+    "w": 16,
+    "h": 11
    },
-   "panels": []
-  },
-  {
-   "id": 32,
-   "type": "timeseries",
-   "title": "TP log size",
-   "description": "Falls to zero at each end of day.",
+   "id": 21,
    "datasource": {
     "type": "prometheus",
     "uid": "prom"
-   },
-   "gridPos": {
-    "x": 0,
-    "y": 74,
-    "w": 8,
-    "h": 8
-   },
-   "fieldConfig": {
-    "defaults": {
-     "unit": "bytes",
-     "custom": {
-      "lineWidth": 1,
-      "fillOpacity": 0,
-      "showPoints": "never",
-      "spanNulls": false,
-      "scaleDistribution": {
-       "type": "linear"
-      }
-     }
-    },
-    "overrides": []
-   },
-   "options": {
-    "legend": {
-     "displayMode": "list",
-     "placement": "bottom",
-     "showLegend": true
-    },
-    "tooltip": {
-     "mode": "multi",
-     "sort": "desc"
-    }
-   },
+   }
+  },
+  {
+   "type": "state-timeline",
+   "title": "Who was up",
+   "description": "Red: no answer within 4 s. A WDB can miss one reading during its end-of-day merge.",
+   "interval": "10s",
    "targets": [
     {
      "refId": "A",
@@ -1590,105 +3315,314 @@
       "type": "prometheus",
       "uid": "prom"
      },
-     "expr": "tick_tp_log_bytes{proc=~\"$proc\"}",
+     "expr": "up{job=\"tick\"}",
      "legendFormat": "{{proc}}"
     }
-   ]
-  },
-  {
-   "id": 33,
-   "type": "timeseries",
-   "title": "Last flush, duration",
-   "description": "",
-   "datasource": {
-    "type": "prometheus",
-    "uid": "prom"
-   },
-   "gridPos": {
-    "x": 8,
-    "y": 74,
-    "w": 8,
-    "h": 8
-   },
+   ],
    "fieldConfig": {
     "defaults": {
-     "unit": "s",
      "custom": {
-      "lineWidth": 1,
-      "fillOpacity": 0,
-      "showPoints": "never",
-      "spanNulls": false,
-      "scaleDistribution": {
-       "type": "linear"
+      "fillOpacity": 80,
+      "lineWidth": 0
+     },
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "1": {
+         "text": "up",
+         "color": "#2A9D8F",
+         "index": 0
+        },
+        "0": {
+         "text": "down",
+         "color": "#E5637A",
+         "index": 1
+        }
+       }
       }
+     ],
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#E5637A",
+        "value": null
+       },
+       {
+        "color": "#2A9D8F",
+        "value": 1
+       }
+      ]
+     },
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#64748B"
      }
     },
     "overrides": []
    },
    "options": {
+    "mergeValues": true,
+    "showValue": "never",
+    "rowHeight": 0.8,
+    "alignValue": "left",
     "legend": {
      "displayMode": "list",
      "placement": "bottom",
      "showLegend": true
     },
     "tooltip": {
-     "mode": "multi",
-     "sort": "desc"
+     "mode": "single"
     }
-   },
-   "targets": [
-    {
-     "refId": "A",
-     "datasource": {
-      "type": "prometheus",
-      "uid": "prom"
-     },
-     "expr": "tick_wdb_flush_seconds{proc=~\"$proc\"}",
-     "legendFormat": "{{proc}}"
-    }
-   ]
-  },
-  {
-   "id": 34,
-   "type": "timeseries",
-   "title": "Last end of day, duration",
-   "description": "The WDB's sort and merge. It does nothing else meanwhile.",
-   "datasource": {
-    "type": "prometheus",
-    "uid": "prom"
    },
    "gridPos": {
     "x": 16,
-    "y": 74,
+    "y": 51,
     "w": 8,
-    "h": 8
+    "h": 11
    },
+   "id": 22,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prom"
+   }
+  },
+  {
+   "id": 23,
+   "type": "row",
+   "title": "What Is Wrong",
+   "collapsed": false,
+   "panels": [],
+   "gridPos": {
+    "x": 0,
+    "y": 62,
+    "w": 24,
+    "h": 1
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "Rows lost, per second",
+   "description": "Bars: rows an RDB dropped at its memory cap. Lines: rows its TP sent that it hasn't received. Scrapes aren't simultaneous, so small noise around zero is normal.",
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prom"
+     },
+     "expr": "sum by (shard) (rate(tick_rows_dropped_total[$__rate_interval]))",
+     "legendFormat": "shard {{shard}} dropped"
+    },
+    {
+     "refId": "B",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prom"
+     },
+     "expr": "sum by (shard) (rate(tick_rows_total{role=\"tp\",table=~\"bbo|trade\"}[$__rate_interval])) - sum by (shard) (rate(tick_rows_total{role=\"rdb\",table=~\"bbo|trade\"}[$__rate_interval]))",
+     "legendFormat": "shard {{shard}} not received"
+    }
+   ],
    "fieldConfig": {
     "defaults": {
-     "unit": "s",
+     "unit": "short",
      "custom": {
-      "lineWidth": 1,
+      "drawStyle": "line",
+      "lineInterpolation": "smooth",
+      "lineWidth": 2,
       "fillOpacity": 0,
+      "gradientMode": "none",
       "showPoints": "never",
-      "spanNulls": false,
+      "spanNulls": 15000,
+      "axisLabel": "",
+      "axisBorderShow": false,
+      "barAlignment": 0,
+      "barWidthFactor": 0.8,
+      "stacking": {
+       "mode": "none",
+       "group": "A"
+      },
       "scaleDistribution": {
        "type": "linear"
       }
      }
     },
-    "overrides": []
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "shard 0 dropped"
+      },
+      "properties": [
+       {
+        "id": "custom.drawStyle",
+        "value": "bars"
+       },
+       {
+        "id": "custom.fillOpacity",
+        "value": 75
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 0
+       },
+       {
+        "id": "custom.gradientMode",
+        "value": "opacity"
+       },
+       {
+        "id": "custom.stacking",
+        "value": {
+         "mode": "normal",
+         "group": "A"
+        }
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#E5637A"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "shard 1 dropped"
+      },
+      "properties": [
+       {
+        "id": "custom.drawStyle",
+        "value": "bars"
+       },
+       {
+        "id": "custom.fillOpacity",
+        "value": 75
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 0
+       },
+       {
+        "id": "custom.gradientMode",
+        "value": "opacity"
+       },
+       {
+        "id": "custom.stacking",
+        "value": {
+         "mode": "normal",
+         "group": "A"
+        }
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#F5A3B3"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "shard 0 not received"
+      },
+      "properties": [
+       {
+        "id": "custom.drawStyle",
+        "value": "line"
+       },
+       {
+        "id": "custom.fillOpacity",
+        "value": 0
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 1
+       },
+       {
+        "id": "custom.stacking",
+        "value": {
+         "mode": "none"
+        }
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#67D4EE"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "shard 1 not received"
+      },
+      "properties": [
+       {
+        "id": "custom.drawStyle",
+        "value": "line"
+       },
+       {
+        "id": "custom.fillOpacity",
+        "value": 0
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 1
+       },
+       {
+        "id": "custom.stacking",
+        "value": {
+         "mode": "none"
+        }
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#F3A8CF"
+        }
+       }
+      ]
+     }
+    ]
    },
    "options": {
     "legend": {
      "displayMode": "list",
      "placement": "bottom",
-     "showLegend": true
+     "showLegend": true,
+     "calcs": []
     },
     "tooltip": {
      "mode": "multi",
      "sort": "desc"
     }
    },
+   "gridPos": {
+    "x": 0,
+    "y": 63,
+    "w": 12,
+    "h": 8
+   },
+   "id": 24,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prom"
+   }
+  },
+  {
+   "type": "state-timeline",
+   "title": "Alerts, pending and firing",
+   "description": "Amber while a rule waits out its hold time, red once it fires.",
+   "interval": "10s",
    "targets": [
     {
      "refId": "A",
@@ -1696,48 +3630,79 @@
       "type": "prometheus",
       "uid": "prom"
      },
-     "expr": "tick_eod_seconds{proc=~\"$proc\"}",
-     "legendFormat": "{{proc}}"
+     "expr": "max by (alertname, proc) (2 * ALERTS{alertstate=\"firing\"} or ALERTS{alertstate=\"pending\"})",
+     "legendFormat": "{{alertname}} {{proc}}"
     }
-   ]
-  },
-  {
-   "id": 35,
-   "type": "table",
-   "title": "Firing alerts",
-   "description": "",
-   "datasource": {
-    "type": "prometheus",
-    "uid": "prom"
-   },
-   "gridPos": {
-    "x": 0,
-    "y": 82,
-    "w": 24,
-    "h": 6
-   },
+   ],
    "fieldConfig": {
     "defaults": {
-     "unit": "none"
+     "noValue": "Nothing pending or firing",
+     "custom": {
+      "fillOpacity": 85,
+      "lineWidth": 0
+     },
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "1": {
+         "text": "pending",
+         "color": "#E5C15B",
+         "index": 0
+        },
+        "2": {
+         "text": "firing",
+         "color": "#E5637A",
+         "index": 1
+        }
+       }
+      }
+     ],
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#E5C15B",
+        "value": null
+       },
+       {
+        "color": "#E5637A",
+        "value": 2
+       }
+      ]
+     },
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#64748B"
+     }
     },
     "overrides": []
    },
    "options": {
-    "showHeader": true
-   },
-   "targets": [
-    {
-     "refId": "A",
-     "datasource": {
-      "type": "prometheus",
-      "uid": "prom"
-     },
-     "expr": "ALERTS{alertstate=\"firing\"}",
-     "legendFormat": "",
-     "instant": true,
-     "format": "table"
+    "mergeValues": true,
+    "showValue": "auto",
+    "rowHeight": 0.8,
+    "alignValue": "left",
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": false
+    },
+    "tooltip": {
+     "mode": "single"
     }
-   ]
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 63,
+    "w": 12,
+    "h": 8
+   },
+   "id": 25,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prom"
+   }
   }
  ]
 }

@@ -25,10 +25,6 @@ Grafana: http://localhost:3000. Stop the monitoring with `./obs.sh stop`, and un
 
 To try the dashboard with no q running: `python3 test/sim.py serve`.
 
-## Licences
-
-kx-prom (where the metric names and endpoint come from), Prometheus and Alertmanager are Apache 2.0. Grafana is AGPLv3. The q runtime is proprietary.
-
 ---
 
-rohanshiloh@outlook.com · [github.com/rohanshiloh/tick-watch](https://github.com/rohanshiloh/tick-watch)
+[rohanshiloh.github.io/tick-watch](https://rohanshiloh.github.io/tick-watch/) · [github.com/rohanshiloh/tick-watch](https://github.com/rohanshiloh/tick-watch)

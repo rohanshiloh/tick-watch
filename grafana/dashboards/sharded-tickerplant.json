@@ -7,7 +7,7 @@
  ],
  "timezone": "browser",
  "schemaVersion": 39,
- "version": 2,
+ "version": 4,
  "editable": true,
  "graphTooltip": 1,
  "refresh": "5s",
@@ -16,7 +16,54 @@
   "to": "now"
  },
  "templating": {
-  "list": []
+  "list": [
+   {
+    "name": "ds",
+    "label": "Data source",
+    "type": "datasource",
+    "query": "prometheus",
+    "current": {
+     "text": "Prometheus",
+     "value": "prom"
+    },
+    "refresh": 1,
+    "multi": false,
+    "includeAll": false,
+    "options": [],
+    "hide": 0
+   },
+   {
+    "name": "detail",
+    "label": "Detail",
+    "type": "custom",
+    "query": "5s,15s,1m",
+    "current": {
+     "text": "15s",
+     "value": "15s",
+     "selected": true
+    },
+    "multi": false,
+    "includeAll": false,
+    "hide": 0,
+    "options": [
+     {
+      "text": "5s",
+      "value": "5s",
+      "selected": false
+     },
+     {
+      "text": "15s",
+      "value": "15s",
+      "selected": true
+     },
+     {
+      "text": "1m",
+      "value": "1m",
+      "selected": false
+     }
+    ]
+   }
+  ]
  },
  "annotations": {
   "list": [
@@ -26,7 +73,7 @@
     "hide": false,
     "datasource": {
      "type": "prometheus",
-     "uid": "prom"
+     "uid": "${ds}"
     },
     "expr": "changes(tick_eod_total{role=\"tp\",shard=\"0\"}[10s]) > 0",
     "iconColor": "rgba(148,163,184,0.5)",
@@ -41,7 +88,7 @@
     "hide": false,
     "datasource": {
      "type": "prometheus",
-     "uid": "prom"
+     "uid": "${ds}"
     },
     "expr": "ALERTS{alertstate=\"firing\"}",
     "iconColor": "#E5637A",
@@ -62,7 +109,7 @@
      "refId": "A",
      "datasource": {
       "type": "prometheus",
-      "uid": "prom"
+      "uid": "${ds}"
      },
      "expr": "sum(up{job=\"tick\"})",
      "legendFormat": ""
@@ -83,7 +130,7 @@
         "value": 10
        },
        {
-        "color": "#2A9D8F",
+        "color": "#46556B",
         "value": 11
        }
       ]
@@ -116,7 +163,7 @@
    "id": 1,
    "datasource": {
     "type": "prometheus",
-    "uid": "prom"
+    "uid": "${ds}"
    }
   },
   {
@@ -128,7 +175,7 @@
      "refId": "A",
      "datasource": {
       "type": "prometheus",
-      "uid": "prom"
+      "uid": "${ds}"
      },
      "expr": "sum(rate(tick_rows_total{role=\"tp\",table=~\"bbo|trade\"}[$__rate_interval]))",
      "legendFormat": ""
@@ -141,7 +188,7 @@
       "mode": "absolute",
       "steps": [
        {
-        "color": "#3A6FD8",
+        "color": "#46556B",
         "value": null
        }
       ]
@@ -175,7 +222,7 @@
    "id": 2,
    "datasource": {
     "type": "prometheus",
-    "uid": "prom"
+    "uid": "${ds}"
    }
   },
   {
@@ -187,7 +234,7 @@
      "refId": "A",
      "datasource": {
       "type": "prometheus",
-      "uid": "prom"
+      "uid": "${ds}"
      },
      "expr": "histogram_quantile(0.99, sum by (le) (rate(tick_transit_seconds_bucket{role=\"rdb\"}[$__rate_interval])))",
      "legendFormat": ""
@@ -200,7 +247,7 @@
       "mode": "absolute",
       "steps": [
        {
-        "color": "#2A9D8F",
+        "color": "#46556B",
         "value": null
        },
        {
@@ -242,7 +289,7 @@
    "id": 3,
    "datasource": {
     "type": "prometheus",
-    "uid": "prom"
+    "uid": "${ds}"
    }
   },
   {
@@ -254,7 +301,7 @@
      "refId": "A",
      "datasource": {
       "type": "prometheus",
-      "uid": "prom"
+      "uid": "${ds}"
      },
      "expr": "max(tick_outq_max_bytes{role=\"tp\"})",
      "legendFormat": ""
@@ -267,7 +314,7 @@
       "mode": "absolute",
       "steps": [
        {
-        "color": "#2A9D8F",
+        "color": "#46556B",
         "value": null
        },
        {
@@ -309,7 +356,7 @@
    "id": 4,
    "datasource": {
     "type": "prometheus",
-    "uid": "prom"
+    "uid": "${ds}"
    }
   },
   {
@@ -321,7 +368,7 @@
      "refId": "A",
      "datasource": {
       "type": "prometheus",
-      "uid": "prom"
+      "uid": "${ds}"
      },
      "expr": "max(memory_usage_bytes{role=\"rdb\"} / (tick_rdb_cap_bytes > 0))",
      "legendFormat": ""
@@ -334,7 +381,7 @@
       "mode": "absolute",
       "steps": [
        {
-        "color": "#2A9D8F",
+        "color": "#46556B",
         "value": null
        },
        {
@@ -376,7 +423,7 @@
    "id": 5,
    "datasource": {
     "type": "prometheus",
-    "uid": "prom"
+    "uid": "${ds}"
    }
   },
   {
@@ -388,7 +435,7 @@
      "refId": "A",
      "datasource": {
       "type": "prometheus",
-      "uid": "prom"
+      "uid": "${ds}"
      },
      "expr": "max(time() - tick_wdb_last_flush_timestamp_seconds)",
      "legendFormat": ""
@@ -401,7 +448,7 @@
       "mode": "absolute",
       "steps": [
        {
-        "color": "#2A9D8F",
+        "color": "#46556B",
         "value": null
        },
        {
@@ -443,7 +490,7 @@
    "id": 6,
    "datasource": {
     "type": "prometheus",
-    "uid": "prom"
+    "uid": "${ds}"
    }
   },
   {
@@ -455,7 +502,7 @@
      "refId": "A",
      "datasource": {
       "type": "prometheus",
-      "uid": "prom"
+      "uid": "${ds}"
      },
      "expr": "clamp_min(tick_feed_slip_seconds, 0)",
      "legendFormat": ""
@@ -468,7 +515,7 @@
       "mode": "absolute",
       "steps": [
        {
-        "color": "#2A9D8F",
+        "color": "#46556B",
         "value": null
        },
        {
@@ -510,7 +557,7 @@
    "id": 7,
    "datasource": {
     "type": "prometheus",
-    "uid": "prom"
+    "uid": "${ds}"
    }
   },
   {
@@ -522,7 +569,7 @@
      "refId": "A",
      "datasource": {
       "type": "prometheus",
-      "uid": "prom"
+      "uid": "${ds}"
      },
      "expr": "count(ALERTS{alertstate=\"firing\"}) or vector(0)",
      "legendFormat": ""
@@ -535,7 +582,7 @@
       "mode": "absolute",
       "steps": [
        {
-        "color": "#2A9D8F",
+        "color": "#46556B",
         "value": null
        },
        {
@@ -572,7 +619,7 @@
    "id": 8,
    "datasource": {
     "type": "prometheus",
-    "uid": "prom"
+    "uid": "${ds}"
    }
   },
   {
@@ -597,7 +644,7 @@
      "refId": "A",
      "datasource": {
       "type": "prometheus",
-      "uid": "prom"
+      "uid": "${ds}"
      },
      "expr": "sum by (proc, table) (rate(tick_rows_total{role=\"tp\",table=~\"bbo|trade\"}[$__rate_interval]))",
      "legendFormat": "{{proc}} {{table}}"
@@ -606,7 +653,7 @@
      "refId": "B",
      "datasource": {
       "type": "prometheus",
-      "uid": "prom"
+      "uid": "${ds}"
      },
      "expr": "histogram_quantile(0.99, sum by (proc, le) (rate(tick_transit_seconds_bucket{role=\"rdb\"}[$__rate_interval])))",
      "legendFormat": "{{proc}} lag p99"
@@ -747,7 +794,7 @@
         "id": "color",
         "value": {
          "mode": "fixed",
-         "fixedColor": "#A78BFA"
+         "fixedColor": "#E58FA3"
         }
        }
       ]
@@ -785,7 +832,7 @@
         "id": "color",
         "value": {
          "mode": "fixed",
-         "fixedColor": "#DFD2FF"
+         "fixedColor": "#F7D3DA"
         }
        }
       ]
@@ -891,7 +938,7 @@
         "id": "color",
         "value": {
          "mode": "fixed",
-         "fixedColor": "#F3A8CF"
+         "fixedColor": "#F2D9A6"
         }
        }
       ]
@@ -910,7 +957,7 @@
      "sort": "desc"
     }
    },
-   "interval": "15s",
+   "interval": "$detail",
    "gridPos": {
     "x": 0,
     "y": 5,
@@ -920,7 +967,7 @@
    "id": 10,
    "datasource": {
     "type": "prometheus",
-    "uid": "prom"
+    "uid": "${ds}"
    }
   },
   {
@@ -932,7 +979,7 @@
      "refId": "A",
      "datasource": {
       "type": "prometheus",
-      "uid": "prom"
+      "uid": "${ds}"
      },
      "expr": "sum by (proc, table) (rate(tick_rows_total{role=\"tp\",table=~\"bbo|trade\"}[1m]))",
      "legendFormat": "{{proc}} {{table}}",
@@ -985,7 +1032,7 @@
         "id": "color",
         "value": {
          "mode": "fixed",
-         "fixedColor": "#A78BFA"
+         "fixedColor": "#E58FA3"
         }
        }
       ]
@@ -1000,7 +1047,7 @@
         "id": "color",
         "value": {
          "mode": "fixed",
-         "fixedColor": "#DFD2FF"
+         "fixedColor": "#F7D3DA"
         }
        }
       ]
@@ -1041,7 +1088,7 @@
    "id": 11,
    "datasource": {
     "type": "prometheus",
-    "uid": "prom"
+    "uid": "${ds}"
    }
   },
   {
@@ -1053,7 +1100,7 @@
      "refId": "A",
      "datasource": {
       "type": "prometheus",
-      "uid": "prom"
+      "uid": "${ds}"
      },
      "expr": "sum by (proc) (rate(tick_messages_total{role=\"tp\"}[$__rate_interval]))",
      "legendFormat": "{{proc}} messages"
@@ -1062,7 +1109,7 @@
      "refId": "B",
      "datasource": {
       "type": "prometheus",
-      "uid": "prom"
+      "uid": "${ds}"
      },
      "expr": "rate(tick_feed_batches_total[$__rate_interval])",
      "legendFormat": "feed batches"
@@ -1071,7 +1118,7 @@
      "refId": "C",
      "datasource": {
       "type": "prometheus",
-      "uid": "prom"
+      "uid": "${ds}"
      },
      "expr": "clamp_min(tick_feed_slip_seconds, 0)",
      "legendFormat": "feed late by"
@@ -1174,7 +1221,7 @@
         "id": "color",
         "value": {
          "mode": "fixed",
-         "fixedColor": "#A78BFA"
+         "fixedColor": "#E58FA3"
         }
        }
       ]
@@ -1256,7 +1303,7 @@
         "id": "color",
         "value": {
          "mode": "fixed",
-         "fixedColor": "#F2E6B8"
+         "fixedColor": "#F4F4F5"
         }
        }
       ]
@@ -1275,7 +1322,7 @@
      "sort": "desc"
     }
    },
-   "interval": "15s",
+   "interval": "$detail",
    "gridPos": {
     "x": 0,
     "y": 16,
@@ -1285,7 +1332,7 @@
    "id": 12,
    "datasource": {
     "type": "prometheus",
-    "uid": "prom"
+    "uid": "${ds}"
    }
   },
   {
@@ -1297,7 +1344,7 @@
      "refId": "A",
      "datasource": {
       "type": "prometheus",
-      "uid": "prom"
+      "uid": "${ds}"
      },
      "expr": "sum by (proc) (rate(tick_query_seconds_count[$__rate_interval]))",
      "legendFormat": "{{proc}}"
@@ -1306,7 +1353,7 @@
      "refId": "B",
      "datasource": {
       "type": "prometheus",
-      "uid": "prom"
+      "uid": "${ds}"
      },
      "expr": "max(histogram_quantile(0.99, sum by (proc, le) (rate(tick_query_seconds_bucket{}[$__rate_interval]))) >= 0)",
      "legendFormat": "slowest p99"
@@ -1409,7 +1456,7 @@
         "id": "color",
         "value": {
          "mode": "fixed",
-         "fixedColor": "#F3A8CF"
+         "fixedColor": "#F2D9A6"
         }
        }
       ]
@@ -1485,7 +1532,7 @@
         "id": "color",
         "value": {
          "mode": "fixed",
-         "fixedColor": "#8263C9"
+         "fixedColor": "#C2607C"
         }
        }
       ]
@@ -1614,7 +1661,7 @@
         "id": "color",
         "value": {
          "mode": "fixed",
-         "fixedColor": "#F2E6B8"
+         "fixedColor": "#F4F4F5"
         }
        }
       ]
@@ -1633,7 +1680,7 @@
      "sort": "desc"
     }
    },
-   "interval": "15s",
+   "interval": "$detail",
    "gridPos": {
     "x": 12,
     "y": 16,
@@ -1643,7 +1690,7 @@
    "id": 13,
    "datasource": {
     "type": "prometheus",
-    "uid": "prom"
+    "uid": "${ds}"
    }
   },
   {
@@ -1663,13 +1710,13 @@
    "type": "heatmap",
    "title": "Feed to RDB, every batch",
    "description": "The busiest band glows. A faint band high up is a spike that p99 can hide.",
-   "interval": "10s",
+   "interval": "$detail",
    "targets": [
     {
      "refId": "A",
      "datasource": {
       "type": "prometheus",
-      "uid": "prom"
+      "uid": "${ds}"
      },
      "expr": "sum by (le) (increase(tick_transit_seconds_bucket{role=\"rdb\"}[$__rate_interval]))",
      "legendFormat": "{{le}}",
@@ -1724,40 +1771,67 @@
    "id": 15,
    "datasource": {
     "type": "prometheus",
-    "uid": "prom"
+    "uid": "${ds}"
    }
   },
   {
    "type": "timeseries",
    "title": "Every stage on one scale, p99",
-   "description": "Where a batch spends its time, on a log scale. The whole path is at the top; whichever stage moves with it is to blame.",
+   "description": "The worse of the two shards, on a log scale. Solid: the whole path from the feed's stamp. Dashed: one stage of it. Whichever dashed line moves with the solid ones is to blame.",
    "targets": [
     {
      "refId": "A",
      "datasource": {
       "type": "prometheus",
-      "uid": "prom"
+      "uid": "${ds}"
      },
-     "expr": "histogram_quantile(0.99, sum by (proc, le) (rate(tick_transit_seconds_bucket{role=~\"rdb|wdb\"}[$__rate_interval])))",
-     "legendFormat": "feed to {{proc}}"
+     "expr": "max(histogram_quantile(0.99, sum by (proc, le) (rate(tick_transit_seconds_bucket{role=\"wdb\"}[$__rate_interval]))))",
+     "legendFormat": "feed to WDB"
     },
     {
      "refId": "B",
      "datasource": {
       "type": "prometheus",
-      "uid": "prom"
+      "uid": "${ds}"
      },
-     "expr": "histogram_quantile(0.99, sum by (le) (rate(tick_feed_tick_seconds_bucket{}[$__rate_interval])))",
-     "legendFormat": "FEED tick"
+     "expr": "max(histogram_quantile(0.99, sum by (proc, le) (rate(tick_transit_seconds_bucket{role=\"rdb\"}[$__rate_interval]))))",
+     "legendFormat": "feed to RDB"
     },
     {
      "refId": "C",
      "datasource": {
       "type": "prometheus",
-      "uid": "prom"
+      "uid": "${ds}"
      },
-     "expr": "histogram_quantile(0.99, sum by (proc, le) (rate(tick_update_seconds_bucket{role=~\"tp|rdb|wdb\"}[$__rate_interval])))",
-     "legendFormat": "{{proc}} update"
+     "expr": "histogram_quantile(0.99, sum by (le) (rate(tick_feed_tick_seconds_bucket{}[$__rate_interval])))",
+     "legendFormat": "feed tick"
+    },
+    {
+     "refId": "D",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "expr": "max(histogram_quantile(0.99, sum by (proc, le) (rate(tick_update_seconds_bucket{role=\"tp\"}[$__rate_interval]))))",
+     "legendFormat": "TP update"
+    },
+    {
+     "refId": "E",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "expr": "max(histogram_quantile(0.99, sum by (proc, le) (rate(tick_update_seconds_bucket{role=\"rdb\"}[$__rate_interval]))))",
+     "legendFormat": "RDB update"
+    },
+    {
+     "refId": "F",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "expr": "max(histogram_quantile(0.99, sum by (proc, le) (rate(tick_update_seconds_bucket{role=\"wdb\"}[$__rate_interval]))))",
+     "legendFormat": "WDB update"
     }
    ],
    "fieldConfig": {
@@ -1789,7 +1863,7 @@
      {
       "matcher": {
        "id": "byName",
-       "options": "feed to RDB0"
+       "options": "feed to WDB"
       },
       "properties": [
        {
@@ -1814,7 +1888,7 @@
         "id": "color",
         "value": {
          "mode": "fixed",
-         "fixedColor": "#67D4EE"
+         "fixedColor": "#F2D9A6"
         }
        }
       ]
@@ -1822,7 +1896,7 @@
      {
       "matcher": {
        "id": "byName",
-       "options": "feed to RDB1"
+       "options": "feed to RDB"
       },
       "properties": [
        {
@@ -1847,7 +1921,7 @@
         "id": "color",
         "value": {
          "mode": "fixed",
-         "fixedColor": "#F3A8CF"
+         "fixedColor": "#4F8CF7"
         }
        }
       ]
@@ -1855,32 +1929,32 @@
      {
       "matcher": {
        "id": "byName",
-       "options": "feed to WDB0"
+       "options": "feed tick"
       },
       "properties": [
        {
         "id": "custom.drawStyle",
         "value": "line"
-       },
-       {
-        "id": "custom.fillOpacity",
-        "value": 0
        },
        {
         "id": "custom.lineWidth",
         "value": 2
        },
        {
-        "id": "custom.stacking",
+        "id": "custom.lineStyle",
         "value": {
-         "mode": "none"
+         "fill": "dash",
+         "dash": [
+          6,
+          4
+         ]
         }
        },
        {
         "id": "color",
         "value": {
          "mode": "fixed",
-         "fixedColor": "#45B5AA"
+         "fixedColor": "#2E7D73"
         }
        }
       ]
@@ -1888,32 +1962,32 @@
      {
       "matcher": {
        "id": "byName",
-       "options": "feed to WDB1"
+       "options": "TP update"
       },
       "properties": [
        {
         "id": "custom.drawStyle",
         "value": "line"
-       },
-       {
-        "id": "custom.fillOpacity",
-        "value": 0
        },
        {
         "id": "custom.lineWidth",
         "value": 2
        },
        {
-        "id": "custom.stacking",
+        "id": "custom.lineStyle",
         "value": {
-         "mode": "none"
+         "fill": "dash",
+         "dash": [
+          6,
+          4
+         ]
         }
        },
        {
         "id": "color",
         "value": {
          "mode": "fixed",
-         "fixedColor": "#D3B8FF"
+         "fixedColor": "#E58FA3"
         }
        }
       ]
@@ -1921,49 +1995,16 @@
      {
       "matcher": {
        "id": "byName",
-       "options": "FEED tick"
+       "options": "RDB update"
       },
       "properties": [
        {
         "id": "custom.drawStyle",
         "value": "line"
-       },
-       {
-        "id": "custom.fillOpacity",
-        "value": 0
        },
        {
         "id": "custom.lineWidth",
         "value": 2
-       },
-       {
-        "id": "custom.stacking",
-        "value": {
-         "mode": "none"
-        }
-       },
-       {
-        "id": "color",
-        "value": {
-         "mode": "fixed",
-         "fixedColor": "#86DDB0"
-        }
-       }
-      ]
-     },
-     {
-      "matcher": {
-       "id": "byName",
-       "options": "TP0 update"
-      },
-      "properties": [
-       {
-        "id": "custom.drawStyle",
-        "value": "line"
-       },
-       {
-        "id": "custom.lineWidth",
-        "value": 1
        },
        {
         "id": "custom.lineStyle",
@@ -1987,7 +2028,7 @@
      {
       "matcher": {
        "id": "byName",
-       "options": "TP1 update"
+       "options": "WDB update"
       },
       "properties": [
        {
@@ -1996,7 +2037,7 @@
        },
        {
         "id": "custom.lineWidth",
-        "value": 1
+        "value": 2
        },
        {
         "id": "custom.lineStyle",
@@ -2012,139 +2053,7 @@
         "id": "color",
         "value": {
          "mode": "fixed",
-         "fixedColor": "#A78BFA"
-        }
-       }
-      ]
-     },
-     {
-      "matcher": {
-       "id": "byName",
-       "options": "RDB0 update"
-      },
-      "properties": [
-       {
-        "id": "custom.drawStyle",
-        "value": "line"
-       },
-       {
-        "id": "custom.lineWidth",
-        "value": 1
-       },
-       {
-        "id": "custom.lineStyle",
-        "value": {
-         "fill": "dash",
-         "dash": [
-          6,
-          4
-         ]
-        }
-       },
-       {
-        "id": "color",
-        "value": {
-         "mode": "fixed",
-         "fixedColor": "#67D4EE"
-        }
-       }
-      ]
-     },
-     {
-      "matcher": {
-       "id": "byName",
-       "options": "RDB1 update"
-      },
-      "properties": [
-       {
-        "id": "custom.drawStyle",
-        "value": "line"
-       },
-       {
-        "id": "custom.lineWidth",
-        "value": 1
-       },
-       {
-        "id": "custom.lineStyle",
-        "value": {
-         "fill": "dash",
-         "dash": [
-          6,
-          4
-         ]
-        }
-       },
-       {
-        "id": "color",
-        "value": {
-         "mode": "fixed",
-         "fixedColor": "#F3A8CF"
-        }
-       }
-      ]
-     },
-     {
-      "matcher": {
-       "id": "byName",
-       "options": "WDB0 update"
-      },
-      "properties": [
-       {
-        "id": "custom.drawStyle",
-        "value": "line"
-       },
-       {
-        "id": "custom.lineWidth",
-        "value": 1
-       },
-       {
-        "id": "custom.lineStyle",
-        "value": {
-         "fill": "dash",
-         "dash": [
-          6,
-          4
-         ]
-        }
-       },
-       {
-        "id": "color",
-        "value": {
-         "mode": "fixed",
-         "fixedColor": "#45B5AA"
-        }
-       }
-      ]
-     },
-     {
-      "matcher": {
-       "id": "byName",
-       "options": "WDB1 update"
-      },
-      "properties": [
-       {
-        "id": "custom.drawStyle",
-        "value": "line"
-       },
-       {
-        "id": "custom.lineWidth",
-        "value": 1
-       },
-       {
-        "id": "custom.lineStyle",
-        "value": {
-         "fill": "dash",
-         "dash": [
-          6,
-          4
-         ]
-        }
-       },
-       {
-        "id": "color",
-        "value": {
-         "mode": "fixed",
-         "fixedColor": "#D3B8FF"
+         "fixedColor": "#F2D9A6"
         }
        }
       ]
@@ -2175,7 +2084,7 @@
    "id": 16,
    "datasource": {
     "type": "prometheus",
-    "uid": "prom"
+    "uid": "${ds}"
    }
   },
   {
@@ -2193,14 +2102,14 @@
   },
   {
    "type": "timeseries",
-   "title": "Everything measured in bytes",
-   "description": "Stacked areas: memory by process. Lines: today's TP logs, and the longest output queue. A queue that climbs in a straight line is a slow subscriber.",
+   "title": "Memory and queues",
+   "description": "Stacked areas: memory by process. Lines: the longest output queue. A queue that climbs in a straight line is a slow subscriber.",
    "targets": [
     {
      "refId": "A",
      "datasource": {
       "type": "prometheus",
-      "uid": "prom"
+      "uid": "${ds}"
      },
      "expr": "memory_usage_bytes{role=~\"idb|rdb|wdb|tp\"}",
      "legendFormat": "{{proc}}"
@@ -2209,28 +2118,10 @@
      "refId": "B",
      "datasource": {
       "type": "prometheus",
-      "uid": "prom"
+      "uid": "${ds}"
      },
-     "expr": "tick_tp_log_bytes",
-     "legendFormat": "{{proc}} log"
-    },
-    {
-     "refId": "C",
-     "datasource": {
-      "type": "prometheus",
-      "uid": "prom"
-     },
-     "expr": "tick_outq_max_bytes{role=\"tp\"}",
+     "expr": "tick_outq_max_bytes{role=~\"tp|feed\"}",
      "legendFormat": "{{proc}} queue"
-    },
-    {
-     "refId": "D",
-     "datasource": {
-      "type": "prometheus",
-      "uid": "prom"
-     },
-     "expr": "sum(tick_feed_queue_bytes)",
-     "legendFormat": "FEED queue"
     }
    ],
    "fieldConfig": {
@@ -2330,7 +2221,7 @@
         "id": "color",
         "value": {
          "mode": "fixed",
-         "fixedColor": "#8263C9"
+         "fixedColor": "#C2607C"
         }
        }
       ]
@@ -2406,7 +2297,7 @@
         "id": "color",
         "value": {
          "mode": "fixed",
-         "fixedColor": "#F3A8CF"
+         "fixedColor": "#F2D9A6"
         }
        }
       ]
@@ -2482,7 +2373,7 @@
         "id": "color",
         "value": {
          "mode": "fixed",
-         "fixedColor": "#D3B8FF"
+         "fixedColor": "#F6BFCB"
         }
        }
       ]
@@ -2558,73 +2449,7 @@
         "id": "color",
         "value": {
          "mode": "fixed",
-         "fixedColor": "#A78BFA"
-        }
-       }
-      ]
-     },
-     {
-      "matcher": {
-       "id": "byName",
-       "options": "TP0 log"
-      },
-      "properties": [
-       {
-        "id": "custom.drawStyle",
-        "value": "line"
-       },
-       {
-        "id": "custom.lineWidth",
-        "value": 1
-       },
-       {
-        "id": "custom.lineStyle",
-        "value": {
-         "fill": "dash",
-         "dash": [
-          8,
-          6
-         ]
-        }
-       },
-       {
-        "id": "color",
-        "value": {
-         "mode": "fixed",
-         "fixedColor": "#4F8CF7"
-        }
-       }
-      ]
-     },
-     {
-      "matcher": {
-       "id": "byName",
-       "options": "TP1 log"
-      },
-      "properties": [
-       {
-        "id": "custom.drawStyle",
-        "value": "line"
-       },
-       {
-        "id": "custom.lineWidth",
-        "value": 1
-       },
-       {
-        "id": "custom.lineStyle",
-        "value": {
-         "fill": "dash",
-         "dash": [
-          8,
-          6
-         ]
-        }
-       },
-       {
-        "id": "color",
-        "value": {
-         "mode": "fixed",
-         "fixedColor": "#A78BFA"
+         "fixedColor": "#E58FA3"
         }
        }
       ]
@@ -2657,7 +2482,7 @@
         "id": "color",
         "value": {
          "mode": "fixed",
-         "fixedColor": "#FF8FA3"
+         "fixedColor": "#FFFFFF"
         }
        }
       ]
@@ -2690,7 +2515,7 @@
         "id": "color",
         "value": {
          "mode": "fixed",
-         "fixedColor": "#FFC2CE"
+         "fixedColor": "#FF5C7A"
         }
        }
       ]
@@ -2754,7 +2579,7 @@
    "id": 18,
    "datasource": {
     "type": "prometheus",
-    "uid": "prom"
+    "uid": "${ds}"
    }
   },
   {
@@ -2766,7 +2591,7 @@
      "refId": "A",
      "datasource": {
       "type": "prometheus",
-      "uid": "prom"
+      "uid": "${ds}"
      },
      "expr": "sort_desc(sum by (proc) (rate(tick_update_seconds_sum[1m]) or rate(tick_query_seconds_sum[1m]) or rate(tick_feed_tick_seconds_sum[1m])))",
      "legendFormat": "{{proc}}",
@@ -2827,7 +2652,7 @@
    "id": 19,
    "datasource": {
     "type": "prometheus",
-    "uid": "prom"
+    "uid": "${ds}"
    }
   },
   {
@@ -2852,7 +2677,7 @@
      "refId": "A",
      "datasource": {
       "type": "prometheus",
-      "uid": "prom"
+      "uid": "${ds}"
      },
      "expr": "sum by (proc) (tick_held_rows{role=~\"idb|rdb\"})",
      "legendFormat": "{{proc}}"
@@ -2861,7 +2686,7 @@
      "refId": "B",
      "datasource": {
       "type": "prometheus",
-      "uid": "prom"
+      "uid": "${ds}"
      },
      "expr": "tick_wdb_flush_seconds",
      "legendFormat": "{{proc}} flush"
@@ -2870,7 +2695,7 @@
      "refId": "C",
      "datasource": {
       "type": "prometheus",
-      "uid": "prom"
+      "uid": "${ds}"
      },
      "expr": "tick_eod_seconds > 0",
      "legendFormat": "{{proc}} merge"
@@ -2972,7 +2797,7 @@
         "id": "color",
         "value": {
          "mode": "fixed",
-         "fixedColor": "#8263C9"
+         "fixedColor": "#C2607C"
         }
        }
       ]
@@ -3048,7 +2873,7 @@
         "id": "color",
         "value": {
          "mode": "fixed",
-         "fixedColor": "#F3A8CF"
+         "fixedColor": "#F2D9A6"
         }
        }
       ]
@@ -3160,7 +2985,7 @@
         "id": "color",
         "value": {
          "mode": "fixed",
-         "fixedColor": "#D3B8FF"
+         "fixedColor": "#F6BFCB"
         }
        }
       ]
@@ -3272,7 +3097,7 @@
         "id": "color",
         "value": {
          "mode": "fixed",
-         "fixedColor": "#D3B8FF"
+         "fixedColor": "#F6BFCB"
         }
        }
       ]
@@ -3300,20 +3125,20 @@
    "id": 21,
    "datasource": {
     "type": "prometheus",
-    "uid": "prom"
+    "uid": "${ds}"
    }
   },
   {
    "type": "state-timeline",
    "title": "Who was up",
    "description": "Red: no answer within 4 s. A WDB can miss one reading during its end-of-day merge.",
-   "interval": "10s",
+   "interval": "$detail",
    "targets": [
     {
      "refId": "A",
      "datasource": {
       "type": "prometheus",
-      "uid": "prom"
+      "uid": "${ds}"
      },
      "expr": "up{job=\"tick\"}",
      "legendFormat": "{{proc}}"
@@ -3385,7 +3210,7 @@
    "id": 22,
    "datasource": {
     "type": "prometheus",
-    "uid": "prom"
+    "uid": "${ds}"
    }
   },
   {
@@ -3403,14 +3228,14 @@
   },
   {
    "type": "timeseries",
-   "title": "Rows lost, per second",
-   "description": "Bars: rows an RDB dropped at its memory cap. Lines: rows its TP sent that it hasn't received. Scrapes aren't simultaneous, so small noise around zero is normal.",
+   "title": "Rows lost, and errors",
+   "description": "Bars: rows per second an RDB dropped at its memory cap. Lines: rows its TP sent that it hasn't received; scrapes aren't simultaneous, so small noise around zero is normal. Right axis: updates and queries that failed.",
    "targets": [
     {
      "refId": "A",
      "datasource": {
       "type": "prometheus",
-      "uid": "prom"
+      "uid": "${ds}"
      },
      "expr": "sum by (shard) (rate(tick_rows_dropped_total[$__rate_interval]))",
      "legendFormat": "shard {{shard}} dropped"
@@ -3419,10 +3244,19 @@
      "refId": "B",
      "datasource": {
       "type": "prometheus",
-      "uid": "prom"
+      "uid": "${ds}"
      },
      "expr": "sum by (shard) (rate(tick_rows_total{role=\"tp\",table=~\"bbo|trade\"}[$__rate_interval])) - sum by (shard) (rate(tick_rows_total{role=\"rdb\",table=~\"bbo|trade\"}[$__rate_interval]))",
      "legendFormat": "shard {{shard}} not received"
+    },
+    {
+     "refId": "C",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "expr": "sum(rate(tick_update_errors_total[$__rate_interval])) + sum(rate(tick_query_errors_total[$__rate_interval]))",
+     "legendFormat": "errors"
     }
    ],
    "fieldConfig": {
@@ -3587,7 +3421,60 @@
         "id": "color",
         "value": {
          "mode": "fixed",
-         "fixedColor": "#F3A8CF"
+         "fixedColor": "#F2D9A6"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "errors"
+      },
+      "properties": [
+       {
+        "id": "custom.drawStyle",
+        "value": "line"
+       },
+       {
+        "id": "custom.fillOpacity",
+        "value": 0
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 2
+       },
+       {
+        "id": "custom.stacking",
+        "value": {
+         "mode": "none"
+        }
+       },
+       {
+        "id": "custom.axisPlacement",
+        "value": "right"
+       },
+       {
+        "id": "custom.axisLabel",
+        "value": "errors/s"
+       },
+       {
+        "id": "custom.axisGridShow",
+        "value": false
+       },
+       {
+        "id": "min",
+        "value": 0
+       },
+       {
+        "id": "decimals",
+        "value": 2
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#FFFFFF"
         }
        }
       ]
@@ -3609,26 +3496,169 @@
    "gridPos": {
     "x": 0,
     "y": 63,
-    "w": 12,
+    "w": 8,
     "h": 8
    },
    "id": 24,
    "datasource": {
     "type": "prometheus",
-    "uid": "prom"
+    "uid": "${ds}"
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "TP logs on disk, today",
+   "description": "Falls to zero at end of day, but the finished log stays on disk: at 100x the stack writes about 1.6 GB every 4 minutes.",
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "expr": "tick_tp_log_bytes",
+     "legendFormat": "{{proc}}"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "bytes",
+     "custom": {
+      "drawStyle": "line",
+      "lineInterpolation": "smooth",
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "gradientMode": "none",
+      "showPoints": "never",
+      "spanNulls": 15000,
+      "axisLabel": "",
+      "axisBorderShow": false,
+      "barAlignment": 0,
+      "barWidthFactor": 0.8,
+      "stacking": {
+       "mode": "none",
+       "group": "A"
+      },
+      "scaleDistribution": {
+       "type": "linear"
+      }
+     },
+     "min": 0
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "TP0"
+      },
+      "properties": [
+       {
+        "id": "custom.drawStyle",
+        "value": "line"
+       },
+       {
+        "id": "custom.fillOpacity",
+        "value": 35
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 1
+       },
+       {
+        "id": "custom.gradientMode",
+        "value": "opacity"
+       },
+       {
+        "id": "custom.stacking",
+        "value": {
+         "mode": "normal",
+         "group": "A"
+        }
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#4F8CF7"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "TP1"
+      },
+      "properties": [
+       {
+        "id": "custom.drawStyle",
+        "value": "line"
+       },
+       {
+        "id": "custom.fillOpacity",
+        "value": 35
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 1
+       },
+       {
+        "id": "custom.gradientMode",
+        "value": "opacity"
+       },
+       {
+        "id": "custom.stacking",
+        "value": {
+         "mode": "normal",
+         "group": "A"
+        }
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#E58FA3"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true,
+     "calcs": []
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 63,
+    "w": 8,
+    "h": 8
+   },
+   "id": 25,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
    }
   },
   {
    "type": "state-timeline",
    "title": "Alerts, pending and firing",
    "description": "Amber while a rule waits out its hold time, red once it fires.",
-   "interval": "10s",
+   "interval": "$detail",
    "targets": [
     {
      "refId": "A",
      "datasource": {
       "type": "prometheus",
-      "uid": "prom"
+      "uid": "${ds}"
      },
      "expr": "max by (alertname, proc) (2 * ALERTS{alertstate=\"firing\"} or ALERTS{alertstate=\"pending\"})",
      "legendFormat": "{{alertname}} {{proc}}"
@@ -3693,15 +3723,15 @@
     }
    },
    "gridPos": {
-    "x": 12,
+    "x": 16,
     "y": 63,
-    "w": 12,
+    "w": 8,
     "h": 8
    },
-   "id": 25,
+   "id": 26,
    "datasource": {
     "type": "prometheus",
-    "uid": "prom"
+    "uid": "${ds}"
    }
   }
  ]

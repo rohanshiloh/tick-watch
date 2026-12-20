@@ -1,0 +1,14 @@
+# Every alert goes to alerts.q on port 5050. HOST is filled in by obs.sh.
+route:
+  receiver: kdb
+  group_by: [alertname]
+  group_wait: 5s
+  group_interval: 30s
+  repeat_interval: 1h
+inhibit_rules:                     # a dead TP also looks like a silent feed and missing rows: send only the cause
+  - source_matchers: [alertname="ProcessDown"]
+    target_matchers: [alertname=~"FeedSilent|RowsNotArriving|MainThreadBusy"]
+    equal: [shard]
+receivers:
+  - name: kdb
+    webhook_configs: [{url: 'http://HOST:5050/', send_resolved: true}]

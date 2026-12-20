@@ -1,0 +1,22 @@
+# The monitoring side only. The q processes stay native, where the KDB-X licence is.
+# Ports are published on this machine's loopback address only. Start it with ./obs.sh docker
+services:
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    command: [--config.file=/etc/prometheus/prometheus.yml, --storage.tsdb.path=/prometheus, --storage.tsdb.retention.time=15d]
+    volumes: ['./.run:/etc/prometheus:ro', 'promdata:/prometheus']
+    ports: ['127.0.0.1:9090:9090']
+    extra_hosts: ['host.docker.internal:host-gateway']
+  alertmanager:
+    image: prom/alertmanager:v0.35.1
+    command: [--config.file=/etc/alertmanager/alertmanager.yml]
+    volumes: ['./.run:/etc/alertmanager:ro']
+    ports: ['127.0.0.1:9093:9093']
+    extra_hosts: ['host.docker.internal:host-gateway']
+  grafana:
+    image: grafana/grafana:13.3.3       # the open source edition; Enterprise is grafana/grafana-enterprise
+    environment: {PROM_URL: 'http://prometheus:9090', DASH_DIR: /dashboards, GF_ANALYTICS_REPORTING_ENABLED: 'false'}
+    volumes: ['./grafana/provisioning:/etc/grafana/provisioning:ro', './grafana/dashboards:/dashboards:ro', 'grafdata:/var/lib/grafana']
+    ports: ['127.0.0.1:3000:3000']
+    depends_on: [prometheus]
+volumes: {promdata: {}, grafdata: {}}

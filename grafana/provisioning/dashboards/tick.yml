@@ -1,0 +1,3 @@
+apiVersion: 1
+providers:
+  - {name: tick, type: file, allowUiUpdates: true, options: {path: $DASH_DIR}}

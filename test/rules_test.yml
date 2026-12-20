@@ -1,0 +1,40 @@
+# promtool test rules test/rules_test.yml : each alert fires when it should and stays quiet when it should not
+rule_files: [../prometheus/rules.yml]
+evaluation_interval: 5s
+tests:
+  - name: healthy stack, nothing fires
+    interval: 5s
+    input_series:
+      - {series: 'up{job="tick",proc="TP0",role="tp",shard="0"}', values: '1x120'}
+      - {series: 'tick_last_update_timestamp_seconds{proc="TP0",role="tp",shard="0",table="bbo"}', values: '0+5x120'}
+      - {series: 'tick_wdb_last_flush_timestamp_seconds{proc="WDB0",role="wdb",shard="0"}', values: '0+5x120'}
+      - {series: 'tick_rows_total{proc="TP0",role="tp",shard="0",table="bbo"}', values: '0+130000x120'}
+      - {series: 'tick_rows_total{proc="RDB0",role="rdb",shard="0",table="bbo"}', values: '0+130000x120'}
+      - {series: 'tick_rows_dropped_total{proc="RDB0",role="rdb",shard="0",table="bbo"}', values: '0x120'}
+    promql_expr_test: [{expr: 'count(ALERTS) or vector(0)', eval_time: 9m, exp_samples: [{labels: '{}', value: 0}]}]
+  - name: a process dies
+    interval: 5s
+    input_series: [{series: 'up{job="tick",proc="RDB0",role="rdb",shard="0"}', values: '1x11 0x40'}]
+    promql_expr_test:
+      - {expr: 'count(ALERTS{alertname="ProcessDown",alertstate="firing"}) or vector(0)', eval_time: 85s, exp_samples: [{labels: '{}', value: 0}]}
+      - {expr: 'count(ALERTS{alertname="ProcessDown",alertstate="firing"}) or vector(0)', eval_time: 95s, exp_samples: [{labels: '{}', value: 1}]}
+  - name: flush stalls, feed stops, subscriber stalls, cap reached, shard lags, barrier sticks, dates differ, lag, slow scrape
+    interval: 5s
+    input_series:
+      - {series: 'tick_wdb_last_flush_timestamp_seconds{proc="WDB1",role="wdb",shard="1"}', values: '0x60'}
+      - {series: 'tick_last_update_timestamp_seconds{proc="TP1",role="tp",shard="1",table="bbo"}', values: '0x60'}
+      - {series: 'tick_outq_max_bytes{proc="TP1",role="tp",shard="1"}', values: '0+10000000x60'}
+      - {series: 'tick_rows_dropped_total{proc="RDB1",role="rdb",shard="1",table="bbo"}', values: '0x10 0+5000x50'}
+      - {series: 'tick_rows_total{proc="TP1",role="tp",shard="1",table="bbo"}', values: '0+1000x60'}
+      - {series: 'tick_rows_total{proc="RDB1",role="rdb",shard="1",table="bbo"}', values: '0+900x60'}
+      - {series: 'memory_usage_bytes{proc="RDB1",role="rdb",shard="1"}', values: '350x60'}
+      - {series: 'tick_rdb_cap_bytes{proc="RDB1",role="rdb",shard="1"}', values: '400x60'}
+      - {series: 'tick_hdb_eod_waiting{proc="HDB",role="hdb",shard="shared"}', values: '1x60'}
+      - {series: 'tick_tp_date_days{proc="TP0",role="tp",shard="0"}', values: '20441x60'}
+      - {series: 'tick_tp_date_days{proc="TP1",role="tp",shard="1"}', values: '20440x60'}
+      - {series: 'tick_transit_seconds_bucket{proc="RDB1",role="rdb",shard="1",le="0.25"}', values: '0+1x60'}
+      - {series: 'tick_transit_seconds_bucket{proc="RDB1",role="rdb",shard="1",le="0.5"}', values: '0+10x60'}
+      - {series: 'tick_transit_seconds_bucket{proc="RDB1",role="rdb",shard="1",le="+Inf"}', values: '0+10x60'}
+      - {series: 'scrape_duration_seconds{job="tick",proc="RDB1",role="rdb",shard="1"}', values: '1.5x60'}
+    promql_expr_test:
+      - {expr: 'count(count by (alertname) (ALERTS{alertstate="firing"}))', eval_time: 4m30s, exp_samples: [{labels: '{}', value: 10}]}

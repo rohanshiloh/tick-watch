@@ -1,0 +1,25 @@
+# One target per process of the sharded stack. HOST is filled in by obs.sh:
+# host.docker.internal from Docker, localhost when run natively.
+global:
+  scrape_interval: 5s
+  scrape_timeout: 4s
+  evaluation_interval: 5s
+rule_files: [rules.yml]
+alerting:
+  alertmanagers:
+    - static_configs: [{targets: ['AMHOST:9093']}]
+scrape_configs:
+  - job_name: tick
+    metrics_path: /metrics
+    static_configs:
+      - {targets: ['HOST:5010'], labels: {proc: TP0,  role: tp,   shard: '0'}}
+      - {targets: ['HOST:5011'], labels: {proc: RDB0, role: rdb,  shard: '0'}}
+      - {targets: ['HOST:5013'], labels: {proc: WDB0, role: wdb,  shard: '0'}}
+      - {targets: ['HOST:5015'], labels: {proc: IDB0, role: idb,  shard: '0'}}
+      - {targets: ['HOST:5020'], labels: {proc: TP1,  role: tp,   shard: '1'}}
+      - {targets: ['HOST:5021'], labels: {proc: RDB1, role: rdb,  shard: '1'}}
+      - {targets: ['HOST:5023'], labels: {proc: WDB1, role: wdb,  shard: '1'}}
+      - {targets: ['HOST:5025'], labels: {proc: IDB1, role: idb,  shard: '1'}}
+      - {targets: ['HOST:5012'], labels: {proc: HDB,  role: hdb,  shard: shared}}
+      - {targets: ['HOST:5030'], labels: {proc: GW,   role: gw,   shard: shared}}
+      - {targets: ['HOST:5041'], labels: {proc: FEED, role: feed, shard: shared}}

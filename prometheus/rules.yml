@@ -1,0 +1,59 @@
+groups:
+  - name: tick
+    rules:
+      - alert: ProcessDown
+        expr: up{job="tick"} == 0
+        for: 30s
+        labels: {severity: page}
+        annotations: {summary: '{{ $labels.proc }} has not answered a scrape for 30 s: dead, or its main thread is stuck'}
+      - alert: FeedSilent
+        expr: time() - max by (proc, shard) (tick_last_update_timestamp_seconds{role="tp"}) > 30
+        for: 15s
+        labels: {severity: page}
+        annotations: {summary: '{{ $labels.proc }} has received nothing for {{ $value | printf "%.0f" }} s'}
+      - alert: SlowSubscriber
+        expr: tick_outq_max_bytes{role="tp"} > 50e6
+        for: 15s
+        labels: {severity: page}
+        annotations: {summary: '{{ $labels.proc }} is holding {{ $value | humanize1024 }}B for one subscriber'}
+      - alert: RdbDroppingRows
+        expr: sum by (proc, shard) (increase(tick_rows_dropped_total[1m])) > 0
+        labels: {severity: page}
+        annotations: {summary: '{{ $labels.proc }} is at its soft memory cap and is dropping batches'}
+      - alert: WdbFlushStale
+        expr: time() - tick_wdb_last_flush_timestamp_seconds > 60
+        for: 15s
+        labels: {severity: page}
+        annotations: {summary: '{{ $labels.proc }} has not completed a flush for {{ $value | printf "%.0f" }} s'}
+      - alert: HdbBarrierStuck
+        expr: tick_hdb_eod_waiting > 0
+        for: 1m
+        labels: {severity: page}
+        annotations: {summary: 'One shard wrote its day and another has not, so the HDB has not reloaded'}
+      - alert: ShardDatesDiffer
+        expr: max(tick_tp_date_days) - min(tick_tp_date_days) > 0
+        for: 1m
+        labels: {severity: page}
+        annotations: {summary: 'The two TPs are on different dates'}
+      - alert: RowsNotArriving
+        expr: |
+          1 - sum by (shard) (increase(tick_rows_total{role="rdb",table=~"bbo|trade"}[2m]))
+            / sum by (shard) (increase(tick_rows_total{role="tp",table=~"bbo|trade"}[2m])) > 0.05
+        for: 1m
+        labels: {severity: warn}
+        annotations: {summary: 'RDB{{ $labels.shard }} received {{ $value | humanizePercentage }} fewer rows than TP{{ $labels.shard }}'}
+      - alert: TransitLagHigh
+        expr: histogram_quantile(0.99, sum by (proc, shard, le) (rate(tick_transit_seconds_bucket{role="rdb"}[1m]))) > 0.25
+        for: 1m
+        labels: {severity: warn}
+        annotations: {summary: '{{ $labels.proc }} p99 transit lag is {{ $value | humanizeDuration }}'}
+      - alert: RdbNearCap
+        expr: memory_usage_bytes{role="rdb"} / (tick_rdb_cap_bytes > 0) > 0.8
+        for: 30s
+        labels: {severity: warn}
+        annotations: {summary: '{{ $labels.proc }} is at {{ $value | humanizePercentage }} of its soft memory cap'}
+      - alert: MainThreadBusy
+        expr: scrape_duration_seconds{job="tick"} > 1
+        for: 30s
+        labels: {severity: warn}
+        annotations: {summary: '{{ $labels.proc }} took {{ $value | humanizeDuration }} to answer a scrape'}

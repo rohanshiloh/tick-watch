@@ -23,3 +23,11 @@ scrape_configs:
       - {targets: ['HOST:5012'], labels: {proc: HDB,  role: hdb,  shard: shared}}
       - {targets: ['HOST:5030'], labels: {proc: GW,   role: gw,   shard: shared}}
       - {targets: ['HOST:5041'], labels: {proc: FEED, role: feed, shard: shared}}
+  # The intraday liquidity engine (~/Code/intraday-liquidity), if it is running. Its day plays at many times real speed,
+  # so it is read every second. It serves its own /metrics; obs.q is not loaded there.
+  - job_name: liq
+    metrics_path: /metrics
+    scrape_interval: 1s
+    scrape_timeout: 900ms
+    static_configs:
+      - {targets: ['HOST:5062'], labels: {proc: RTE, role: liq, shard: shared}}

@@ -38,3 +38,17 @@ tests:
       - {series: 'scrape_duration_seconds{job="tick",proc="RDB1",role="rdb",shard="1"}', values: '1.5x60'}
     promql_expr_test:
       - {expr: 'count(count by (alertname) (ALERTS{alertstate="firing"}))', eval_time: 4m30s, exp_samples: [{labels: '{}', value: 10}]}
+  - name: liquidity, a quiet account and one that passes the trigger, runs out and recovers
+    interval: 1s
+    input_series:
+      - {series: 'liq_level{acct="LYNX",ccy="CAD",proc="RTE"}', values: '0x60'}
+      - {series: 'liq_level{acct="FEDW",ccy="USD",proc="RTE"}', values: '0x9 1x19 2x19 0x10'}
+      - {series: 'liq_alerts_total{acct="FEDW",kind="band1",proc="RTE"}', values: '0x14 1x45'}
+      - {series: 'liq_alerts_total{acct="LYNX",kind="band1",proc="RTE"}', values: '0x60'}
+    promql_expr_test:
+      - {expr: 'count(ALERTS) or vector(0)', eval_time: 5s, exp_samples: [{labels: '{}', value: 0}]}
+      - {expr: 'count by (acct) (ALERTS{alertname="LiquidityTrigger",alertstate="firing"})', eval_time: 12s, exp_samples: [{labels: '{acct="FEDW"}', value: 1}]}
+      - {expr: 'count by (acct) (ALERTS{alertname="LiquidityBelowBand",alertstate="firing"})', eval_time: 20s, exp_samples: [{labels: '{acct="FEDW"}', value: 1}]}
+      - {expr: 'count by (acct) (ALERTS{alertname="LiquidityEmpty",alertstate="firing"})', eval_time: 40s, exp_samples: [{labels: '{acct="FEDW"}', value: 1}]}
+      - {expr: 'count(ALERTS{alertname="LiquidityTrigger"}) or vector(0)', eval_time: 40s, exp_samples: [{labels: '{}', value: 0}]}
+      - {expr: 'count(ALERTS) or vector(0)', eval_time: 59s, exp_samples: [{labels: '{}', value: 0}]}

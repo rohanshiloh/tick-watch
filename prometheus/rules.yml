@@ -57,3 +57,20 @@ groups:
         for: 30s
         labels: {severity: warn}
         annotations: {summary: '{{ $labels.proc }} took {{ $value | humanizeDuration }} to answer a scrape'}
+  # Intraday liquidity. These read the desk's own level and alert count, so Prometheus and the console can't disagree.
+  # With no engine running there are no series, so nothing fires.
+  - name: liq
+    interval: 1s
+    rules:
+      - alert: LiquidityTrigger
+        expr: liq_level == 1
+        labels: {severity: warn}
+        annotations: {summary: '{{ $labels.acct }} is past the trigger: start the contingency actions'}
+      - alert: LiquidityEmpty
+        expr: liq_level == 2
+        labels: {severity: page}
+        annotations: {summary: '{{ $labels.acct }} has used everything available at the open'}
+      - alert: LiquidityBelowBand
+        expr: increase(liq_alerts_total{kind="band1"}[15s]) > 0
+        labels: {severity: warn}
+        annotations: {summary: '{{ $labels.acct }} closed a half-hour below its 1% band'}

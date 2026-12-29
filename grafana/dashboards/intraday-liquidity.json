@@ -7,7 +7,7 @@
  ],
  "timezone": "browser",
  "schemaVersion": 39,
- "version": 4,
+ "version": 5,
  "editable": true,
  "graphTooltip": 1,
  "refresh": "5s",
@@ -1166,6 +1166,71 @@
     "tooltip": {
      "mode": "multi",
      "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 16,
+   "type": "bargauge",
+   "title": "$acct: who caused the low point",
+   "description": "Net paid out by each business up to the account's low point today. The bars add up to the low point. A negative bar had brought money in.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "interval": "1s",
+   "gridPos": {
+    "x": 0,
+    "y": 38,
+    "w": 24,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "expr": "liq_low_part{acct=\"$acct\"}",
+     "legendFormat": "{{type}}",
+     "instant": true
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "decimals": 0,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#2A9D8F",
+        "value": null
+       },
+       {
+        "color": "#E5637A",
+        "value": 0
+       }
+      ]
+     },
+     "color": {
+      "mode": "thresholds"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "displayMode": "basic",
+    "orientation": "horizontal",
+    "valueMode": "color",
+    "showUnfilled": true,
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
     }
    }
   }
